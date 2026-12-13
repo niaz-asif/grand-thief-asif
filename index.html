@@ -353,7 +353,8 @@ body.touch .tkeys{font-size:13px;margin-top:12px;gap:3px 10px}
       <label for="vol">Volume</label>
       <input type="range" id="vol" min="0" max="1" step="0.05">
       <label>Voices</label>
-      <button class="full" id="vtest" type="button">Hear a voice</button>
+      <button class="full" id="vtest" type="button">Hear a shout</button>
+      <button class="full" id="ttsb" type="button">Spoken Bangla (device voice): Off</button>
       <div class="vstat" id="vstat"></div>
     </section>
     <section class="pan" data-p="keys">
@@ -383,10 +384,10 @@ body.touch .tkeys{font-size:13px;margin-top:12px;gap:3px 10px}
   </div>
 </div>
 <script>window.__eng={err:[]};addEventListener('error',function(e){if(e&&e.filename&&/three-bundle/.test(e.filename))__eng.err.push(String(e.message||'error').slice(0,120))},true);</script>
-<script src="three-bundle.js?v=202612131931" onload="__eng.got=1" onerror="__eng.err.push('three-bundle.js did not download')"></script>
+<script src="three-bundle.js?v=202612131949" onload="__eng.got=1" onerror="__eng.err.push('three-bundle.js did not download')"></script>
 <script>if(!window.THREE)document.write('<script src="three-bundle.js?retry='+Date.now()+'" onerror="__eng.err.push(\'the second try did not download\')"><\/script>');</script>
 <script>if(!window.THREE)document.write('<script src="https://cdn.jsdelivr.net/gh/niaz-asif/grand-thief-asif@main/three-bundle.js" crossorigin="anonymous" onerror="__eng.err.push(\'the backup copy did not download\')"><\/script>');</script>
-<script src="p2p.js?v=202612131931"></script>
+<script src="p2p.js?v=202612131949"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -403,8 +404,8 @@ const HPMAX=1000,DMGK=4; // players have 1000 health; damage numbers are scaled 
 const Q={low:{pr:1,bloom:false,shadow:0,lights:2,rain:1200,label:'Low'},high:{pr:1.5,bloom:true,shadow:1024,lights:5,rain:3000,label:'High'},ultra:{pr:2,bloom:true,shadow:2048,lights:8,rain:5000,label:'Ultra'}};
 let saved={};try{saved=JSON.parse(localStorage.getItem('thief-asif-3d')||'{}')||{}}catch(e){}
 const MOBILE=(('ontouchstart' in window)||navigator.maxTouchPoints>0)&&matchMedia('(pointer: coarse)').matches;
-const S={q:Q[saved.q]?saved.q:(MOBILE?'low':'high'),vol:saved.vol!=null?clamp(+saved.vol,0,1):.55,sens:+saved.sens||1,bri:+saved.bri||1.15,snd:saved.snd!==false,rain:saved.rain!==false,day:saved.day===true,fp:false,name:typeof saved.name==='string'?saved.name:'Asif',color:/^#[0-9a-f]{6}$/i.test(saved.color)?saved.color:'#ff2e7e'};
-function save(){try{localStorage.setItem('thief-asif-3d',JSON.stringify({q:S.q,vol:S.vol,sens:S.sens,bri:S.bri,snd:S.snd,rain:S.rain,day:S.day,name:S.name,color:S.color}))}catch(e){}}
+const S={q:Q[saved.q]?saved.q:(MOBILE?'low':'high'),vol:saved.vol!=null?clamp(+saved.vol,0,1):.55,sens:+saved.sens||1,bri:+saved.bri||1.15,snd:saved.snd!==false,rain:saved.rain!==false,day:saved.day===true,tts:saved.tts===true,fp:false,name:typeof saved.name==='string'?saved.name:'Asif',color:/^#[0-9a-f]{6}$/i.test(saved.color)?saved.color:'#ff2e7e'};
+function save(){try{localStorage.setItem('thief-asif-3d',JSON.stringify({q:S.q,vol:S.vol,sens:S.sens,bri:S.bri,snd:S.snd,rain:S.rain,day:S.day,tts:S.tts,name:S.name,color:S.color}))}catch(e){}}
 
 // ---------- renderer ----------
 const canvas=$('c');let renderer;
@@ -1558,11 +1559,12 @@ function vScore(v){return(/natural|neural|online|premium|enhanced/i.test(v.name)
 function findVoice(){try{const vs=(speechSynthesis.getVoices()||[]).filter(v=>/^bn([-_]|$)/i.test(v.lang)||/bangla|bengali|বাংলা/i.test(v.name)).sort((a,b)=>vScore(b)-vScore(a));
   bnVoice=vs[0]||null;bnFem=vs.find(v=>FEMV.test(v.name))||null;bnMale=vs.find(v=>MALEV.test(v.name)&&!FEMV.test(v.name))||null;voiceStat()}catch(e){bnVoice=null}}
 if(TTS){findVoice();try{speechSynthesis.addEventListener('voiceschanged',findVoice)}catch(e){}setTimeout(findVoice,1500)}
-function voiceStat(){const el=$('vstat');if(!el)return;el.textContent=CLIPN?'Voices: recorded clips ('+CLIPN+')':bnVoice?'Bangla voice: '+bnVoice.name.replace(/\s*[-–]\s*Bangla.*$/i,'').replace(/^Microsoft\s+/,''):'No Bangla voice on this device, so people show their words in speech bubbles. Microsoft Edge has natural Bangla voices.'}
+function voiceStat(){const el=$('vstat'),b=$('ttsb');if(b)b.textContent='Spoken Bangla (device voice): '+(S.tts?'On':'Off');if(!el)return;const nm=v=>v.name.replace(/\s*[-–]\s*Bangla.*$/i,'').replace(/^Microsoft\s+/,'');
+  el.textContent=(CLIPN?'Recorded voices: '+CLIPN+' clips. ':'People shout in speech bubbles with short cries. ')+(S.tts?(bnMale||bnFem?'Device voice is on'+(bnMale?'':' for women only, since this device has no male Bangla voice')+'.':'This device has no Bangla voice.'):'')}
 let sayPri=0,sayEnd=0;const PRI={hit:1,hurt:1,greet:2,jack:3,ko:3};
-function speak(text,kind,h,v){if(!TTS||!bnVoice)return false;try{const now=performance.now(),busy=(speechSynthesis.speaking||speechSynthesis.pending)&&now<sayEnd,p=PRI[kind]||1;
+function speak(text,kind,h,v){if(!S.tts||!TTS||!bnVoice)return false;const gv=h&&h.fem?(bnFem||(MALEV.test(bnVoice.name)?null:bnVoice)):bnMale;if(!gv)return false;try{const now=performance.now(),busy=(speechSynthesis.speaking||speechSynthesis.pending)&&now<sayEnd,p=PRI[kind]||1;
   if(busy&&p<=sayPri)return false;if(busy)speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text),vc=(h&&h.fem?bnFem:bnMale)||bnVoice;u.voice=vc;u.lang=vc.lang;
+  const u=new SpeechSynthesisUtterance(text),vc=gv;u.voice=vc;u.lang=vc.lang;
   // a little acting: slower and lower when knocked out, quick and high when hit or robbed
   const own=vc===bnVoice&&!(h&&h.fem?bnFem:bnMale),fem=h&&h.fem,vp=(h&&h.voice||1);
   const pitch=kind==='ko'?.85:kind==='jack'?1.3:kind==='greet'?1:1.25;u.pitch=clamp(pitch*(own?(fem?1.25:.85):1)*(fem?1:clamp(1.15-vp*.15,.95,1.1))+rand(-.06,.06),.1,2);
@@ -1570,9 +1572,9 @@ function speak(text,kind,h,v){if(!TTS||!bnVoice)return false;try{const now=perfo
   sayPri=p;sayEnd=now+1800;u.onend=()=>{sayPri=0;sayEnd=0};speechSynthesis.speak(u);return true}catch(e){return false}}
 // recorded clips: put voices/voices.json beside the game, like {"ko":["ko1.mp3"],"hit":["uff.mp3"],"greet":["ki-khobor.mp3"]}
 const CLIPS={};let CLIPN=0;
-function loadClips(){try{fetch('voices/voices.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||typeof j!=='object')return;for(const k of Object.keys(PRI))if(Array.isArray(j[k]))for(const f of j[k].slice(0,12)){if(typeof f!=='string'||!/^[\w.-]+\.(mp3|ogg|wav|m4a)$/i.test(f))continue;
+function loadClips(){try{fetch('voices/voices.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||typeof j!=='object')return;for(const k of Object.keys(PRI).flatMap(k=>[k,k+'M',k+'F']))if(Array.isArray(j[k]))for(const f of j[k].slice(0,12)){if(typeof f!=='string'||!/^[\w.-]+\.(mp3|ogg|wav|m4a)$/i.test(f))continue;
   fetch('voices/'+f).then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&AC.decodeAudioData(b)).then(buf=>{if(buf){(CLIPS[k]||(CLIPS[k]=[])).push(buf);CLIPN++;voiceStat()}}).catch(()=>{})}}).catch(()=>{})}catch(e){}}
-function playClip(kind,h,v,x,z){const L=CLIPS[kind]||(kind==='hurt'?CLIPS.hit:null);if(!L||!L.length)return 0;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=pick(L);
+function playClip(kind,h,v,x,z){const gk=h&&h.fem?'F':'M',L=CLIPS[kind+gk]||(kind==='hurt'?CLIPS['hit'+gk]:null)||CLIPS[kind]||(kind==='hurt'?CLIPS.hit:null);if(!L||!L.length)return 0;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=pick(L);
   s.playbackRate.value=(h&&h.fem?1.12:1)*rand(.93,1.07)*(h&&!h.fem?clamp(1.1-(h.voice||1)*.1,.95,1.05):1);g.gain.value=v*1.2;s.connect(g).connect(panTo(x,z));s.start();return s.buffer.duration/s.playbackRate.value}
 // when nothing better is there: a breathy cry, not words; a voice with a soft glottal tone, jitter, breath and moving formants
 let glot=null;const VF={a:[760,1220,2600],o:[520,880,2500],u:[360,760,2400]};
@@ -1597,7 +1599,7 @@ function yell(h,kind,x,z){if(!h)return;const now=performance.now()/1000;if(h.yel
   const ck=kind==='greet'?'greet':kind;let dur=playClip(ck,h,v,x,z);if(dur){voiceN++;setTimeout(()=>voiceN--,dur*1000);return}
   if(v>.35&&speak(line[0],kind,h,v))return;
   if(kind==='greet')return;voiceN++;dur=cry(h,line[1]||'a',kind,v,x,z);setTimeout(()=>voiceN--,dur*1000+80)}
-function testVoice(){audioInit();const h=me?me.h:{g:null,voice:1};h.yellT=0;yell(h,'greet')}
+function testVoice(){audioInit();const h=me?me.h:{g:null,voice:1};h.yellT=0;yell(h,pick(['hit','ko','hurt']))}
 function updAudio(t,dt){if(!AC)return;master.gain.setTargetAtTime(S.snd?S.vol:0,AC.currentTime,.05);rainG.gain.value=S.rain?.016:0;hornT-=dt||0;updAmbient(dt||0);
   const c=me&&me.veh;engMe.set(c&&ENG[c.type]?c.type:null,c?Math.abs(c.vf):0,1);
   let best=null,bd=28;if(me)for(const v of vehs){if(v===c||!v.ai||!ENG[v.type]||Math.abs(v.vf)<.5)continue;const d=hyp(v.x-me.x,v.z-me.z);if(d<bd){bd=d;best=v}}
@@ -1710,7 +1712,7 @@ if(document.querySelectorAll)for(const nav of document.querySelectorAll('.mnav')
   for(const x of nav.children)x.classList.toggle('on',x===b);for(const p of root.querySelectorAll('.pan'))p.classList.toggle('on',p.dataset.p===b.dataset.p)});
 $('nm').addEventListener('keydown',e=>{if(e.key==='Enter'&&!playing)$('go').click()});
 $('sens').value=S.sens;$('bri').value=S.bri;$('sens').oninput=e=>{S.sens=+e.target.value;save()};$('bri').oninput=e=>{S.bri=+e.target.value;renderer.toneMappingExposure=S.bri;save()};
-$('vtest').onclick=testVoice;voiceStat();$('resume').onclick=()=>{$('menu').style.display='none';if(!TOUCH)lockMouse()};$('vol').value=S.vol;$('vol').oninput=e=>{S.vol=+e.target.value;if(S.vol>0&&!S.snd){S.snd=true;segs()}save()};
+$('vtest').onclick=testVoice;$('ttsb').onclick=()=>{S.tts=!S.tts;save();voiceStat();if(S.tts){audioInit();const h=me?me.h:{g:null,voice:1};h.yellT=0;yell(h,'greet')}};voiceStat();$('resume').onclick=()=>{$('menu').style.display='none';if(!TOUCH)lockMouse()};$('vol').value=S.vol;$('vol').oninput=e=>{S.vol=+e.target.value;if(S.vol>0&&!S.snd){S.snd=true;segs()}save()};
 $('go').onclick=()=>{audioInit();S.name=safeName($('nm').value.trim()||'Asif');save();me=newMe();equip('fists');yaw=0;camInit=false;
   for(let i=0;i<4;i++){const s=freeSpot(me.x,me.z,4,14,true);if(s)spawnPickup(pick(['stick','bat','pistol','cash']),s[0],s[1])}
   $('start').hidden=true;$('start').style.display='none';$('ui').style.display='block';playing=true;if(!TOUCH)lockMouse();else{$('tui').style.display='block';if(canFull()&&!document.fullscreenElement)goFull()}for(let i=0;i<4;i++)maintain();
