@@ -382,12 +382,15 @@ body.touch .tkeys{font-size:13px;margin-top:12px;gap:3px 10px}
     <div class="cbar"><button class="sharebtn" type="button">Share the game link</button></div>
   </div>
 </div>
-<script src="three-bundle.js"></script>
-<script src="p2p.js"></script>
+<script>window.__eng={err:[]};addEventListener('error',function(e){if(e&&e.filename&&/three-bundle/.test(e.filename))__eng.err.push(String(e.message||'error').slice(0,120))},true);</script>
+<script src="three-bundle.js?v=6" onerror="__eng.err.push('three-bundle.js did not download')"></script>
+<script>if(!window.THREE)document.write('<script src="three-bundle.js?retry='+Date.now()+'" onerror="__eng.err.push(\'the second try did not download\')"><\/script>');</script>
+<script>if(!window.THREE)document.write('<script src="https://cdn.jsdelivr.net/gh/niaz-asif/grand-thief-asif@main/three-bundle.js" crossorigin="anonymous" onerror="__eng.err.push(\'the backup copy did not download\')"><\/script>');</script>
+<script src="p2p.js?v=6"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
-if(!window.THREE){$('load').textContent='The 3D engine could not load. Reload the page to try again.';throw new Error('engine missing')}
+if(!window.THREE){const L=$('load'),E=(window.__eng&&__eng.err)||[];L.innerHTML='';const p=document.createElement('div');p.textContent='The 3D engine (three-bundle.js) could not load.';const d=document.createElement('div');d.style.cssText='font:500 13px system-ui,sans-serif;opacity:.75;margin-top:10px;max-width:520px;text-transform:none;letter-spacing:0';d.textContent=E.length?'What went wrong: '+E.join(' · '):'The file arrived but did not start.';const b=document.createElement('button');b.textContent='Reload';b.style.cssText='margin-top:16px;font:700 16px system-ui,sans-serif;padding:10px 26px;border-radius:10px;border:0;background:#ff3d8b;color:#fff';b.onclick=()=>location.reload();const w=document.createElement('div');w.append(p,d,b);L.append(w);throw new Error('engine missing: '+E.join('; '))}
 const T=THREE,V3=T.Vector3,TAU=Math.PI*2,HP=Math.PI/2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,k)=>a+(b-a)*k,rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[(Math.random()*a.length)|0];
 const angDiff=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
