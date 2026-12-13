@@ -3,7 +3,7 @@
 // Players find each other through free public MQTT brokers (signaling), then talk
 // directly over WebRTC data channels. If two players can't link directly (some
 // mobile networks), their state is relayed through the brokers at a lower rate.
-// It exposes window.GTA_ROOM(), which returns an object shaped like the room the
+// It exposes window.CITY_ROOM(), which returns an object shaped like the room the
 // Claude artifact build uses, so the game code is the same in both builds.
 (function(){
 'use strict';
@@ -51,7 +51,7 @@ function makeRoom(){
   const peerCbs=[],connCbs=[],errCbs=[];
   let mine=null,seq=0,lastBcast=0,connected=false,joined=[],left=[],flushT=0;
   const subs=[APP+'/st',APP+'/to/'+me];
-  const brokers=BROKERS.map(u=>new Broker(u,'gta'+me+rid(4),subs,onBrokerMsg,onBrokerState));
+  const brokers=BROKERS.map(u=>new Broker(u,'city'+me+rid(4),subs,onBrokerMsg,onBrokerState));
   const live=()=>brokers.some(b=>b.ok);
   const failT=setTimeout(()=>{if(!live())errCbs.forEach(f=>f({code:'no_signal'}))},20000);
   function onBrokerState(){const c=live();if(c)clearTimeout(failT);if(c!==connected){connected=c;connCbs.forEach(f=>f(c))}}
@@ -108,6 +108,6 @@ function makeRoom(){
   };
 }
 let one=null;
-window.GTA_ROOM=async()=>{if(typeof WebSocket!=='function')return null;if(!one)one=makeRoom();return one};
-window.GTA_P2P_TEST={mqConnect,mqSub,mqPub,mqParse,mqPublishOf,makeRoom};
+window.CITY_ROOM=async()=>{if(typeof WebSocket!=='function')return null;if(!one)one=makeRoom();return one};
+window.CITY_P2P_TEST={mqConnect,mqSub,mqPub,mqParse,mqPublishOf,makeRoom};
 })();
