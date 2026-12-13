@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>Grand Thief Asif</title>
+<meta http-equiv="Cache-Control" content="no-cache"><script>if(/\/grand-thief-asif$/i.test(location.pathname))location.replace(location.pathname+'/'+location.search+location.hash)</script><title>Grand Thief Asif</title>
 <meta name="description" content="A 3D neon city action game set on the streets of Banani, Dhaka. Open the link, type your name, and play with friends. No account needed.">
 <meta property="og:title" content="Grand Thief Asif"><meta property="og:type" content="website"><meta property="og:url" content="https://niaz-asif.github.io/grand-thief-asif/">
 <meta property="og:description" content="Open the link, type your name, and fight your friends in neon Banani. No account needed.">
@@ -383,14 +383,14 @@ body.touch .tkeys{font-size:13px;margin-top:12px;gap:3px 10px}
   </div>
 </div>
 <script>window.__eng={err:[]};addEventListener('error',function(e){if(e&&e.filename&&/three-bundle/.test(e.filename))__eng.err.push(String(e.message||'error').slice(0,120))},true);</script>
-<script src="three-bundle.js?v=6" onerror="__eng.err.push('three-bundle.js did not download')"></script>
+<script src="three-bundle.js?v=202612131931" onload="__eng.got=1" onerror="__eng.err.push('three-bundle.js did not download')"></script>
 <script>if(!window.THREE)document.write('<script src="three-bundle.js?retry='+Date.now()+'" onerror="__eng.err.push(\'the second try did not download\')"><\/script>');</script>
 <script>if(!window.THREE)document.write('<script src="https://cdn.jsdelivr.net/gh/niaz-asif/grand-thief-asif@main/three-bundle.js" crossorigin="anonymous" onerror="__eng.err.push(\'the backup copy did not download\')"><\/script>');</script>
-<script src="p2p.js?v=6"></script>
+<script src="p2p.js?v=202612131931"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
-if(!window.THREE){const L=$('load'),E=(window.__eng&&__eng.err)||[];L.innerHTML='';const p=document.createElement('div');p.textContent='The 3D engine (three-bundle.js) could not load.';const d=document.createElement('div');d.style.cssText='font:500 13px system-ui,sans-serif;opacity:.75;margin-top:10px;max-width:520px;text-transform:none;letter-spacing:0';d.textContent=E.length?'What went wrong: '+E.join(' · '):'The file arrived but did not start.';const b=document.createElement('button');b.textContent='Reload';b.style.cssText='margin-top:16px;font:700 16px system-ui,sans-serif;padding:10px 26px;border-radius:10px;border:0;background:#ff3d8b;color:#fff';b.onclick=()=>location.reload();const w=document.createElement('div');w.append(p,d,b);L.append(w);throw new Error('engine missing: '+E.join('; '))}
+if(!window.THREE){const L=$('load'),E=(window.__eng&&__eng.err)||[];L.innerHTML='';const p=document.createElement('div');p.textContent='The 3D engine (three-bundle.js) could not load.';const d=document.createElement('div');d.style.cssText='font:500 13px system-ui,sans-serif;opacity:.75;margin-top:10px;max-width:520px;text-transform:none;letter-spacing:0';d.textContent=(E.length?'What went wrong: '+E.join(' · '):window.__eng&&__eng.got?'The file downloaded but did not start.':'The file did not arrive.')+' · '+(navigator.userAgent.match(/(iPhone OS|Android|Mac OS X|Windows NT) [\d_.]+|Version\/[\d.]+|Chrome\/\d+|Firefox\/\d+/g)||[]).join(' ');const b=document.createElement('button');b.textContent='Reload';b.style.cssText='margin-top:16px;font:700 16px system-ui,sans-serif;padding:10px 26px;border-radius:10px;border:0;background:#ff3d8b;color:#fff';b.onclick=()=>location.reload();const w=document.createElement('div');w.append(p,d,b);L.append(w);throw new Error('engine missing: '+E.join('; '))}
 const T=THREE,V3=T.Vector3,TAU=Math.PI*2,HP=Math.PI/2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,k)=>a+(b-a)*k,rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[(Math.random()*a.length)|0];
 const angDiff=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
