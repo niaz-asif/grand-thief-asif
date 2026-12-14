@@ -8,7 +8,9 @@
 (function(){
 'use strict';
 const APP='grandthiefasif/banani/v1';
-const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+// shiftr.io listens on the normal web port 443, which phone networks and office/school Wi-Fi don't block.
+// The other three use ports (8084, 8884, 8081) that many networks block, so on their own players could end up alone.
+const BROKERS=[{url:'wss://public.cloud.shiftr.io',user:'public',pass:'public'},{url:'wss://broker.emqx.io:8084/mqtt'},{url:'wss://broker.hivemq.com:8884/mqtt'},{url:'wss://test.mosquitto.org:8081/mqtt'}];
 const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}];
 const MAXMSG=8192,PEER_TIMEOUT=9000,DIRECT_WAIT=9000,RETRY=15000;
 const enc=new TextEncoder(),dec=new TextDecoder();
@@ -18,7 +20,7 @@ const rid=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return Array.f
 function varint(n){const o=[];do{let b=n&127;n>>>=7;if(n)b|=128;o.push(b)}while(n);return o}
 function str(s){const b=enc.encode(s);return[b.length>>8,b.length&255,...b]}
 function packet(type,body){return new Uint8Array([type,...varint(body.length),...body])}
-function mqConnect(cid){return packet(0x10,[...str('MQTT'),4,0x02,0,30,...str(cid)])}
+function mqConnect(cid,user,pass){return packet(0x10,[...str('MQTT'),4,user?0xC2:0x02,0,30,...str(cid),...(user?[...str(user),...str(pass||'')]:[])])}
 function mqSub(id,topics){const b=[id>>8,id&255];for(const t of topics)b.push(...str(t),0);return packet(0x82,b)}
 function mqPub(topic,payload){const t=str(topic),p=enc.encode(payload);const head=[0x30,...varint(t.length+p.length)];const o=new Uint8Array(head.length+t.length+p.length);o.set(head,0);o.set(t,head.length);o.set(p,head.length+t.length);return o}
 // parse as many whole packets as the buffer holds; returns [packets, leftover]
@@ -31,10 +33,10 @@ function mqParse(buf){const out=[];let i=0;
 function mqPublishOf(p){const b=p.body;const tl=(b[0]<<8)|b[1];const topic=dec.decode(b.subarray(2,2+tl));let o=2+tl;if((p.flags>>1)&3)o+=2;return{topic,payload:b.subarray(o)}}
 
 class Broker{
-  constructor(url,cid,subs,onMsg,onState){this.url=url;this.cid=cid;this.subs=subs;this.onMsg=onMsg;this.onState=onState;this.ok=false;this.buf=new Uint8Array(0);this.tries=0;this.open()}
+  constructor(b,cid,subs,onMsg,onState){this.url=b.url;this.user=b.user;this.pass=b.pass;this.cid=cid;this.subs=subs;this.onMsg=onMsg;this.onState=onState;this.ok=false;this.buf=new Uint8Array(0);this.tries=0;this.open()}
   open(){if(this.closed)return;let ws;try{ws=new WebSocket(this.url,['mqtt'])}catch(e){this.later();return}
     this.ws=ws;ws.binaryType='arraybuffer';
-    ws.onopen=()=>{try{ws.send(mqConnect(this.cid))}catch(e){}};
+    ws.onopen=()=>{try{ws.send(mqConnect(this.cid,this.user,this.pass))}catch(e){}};
     ws.onmessage=e=>{if(!(e.data instanceof ArrayBuffer))return;const a=new Uint8Array(e.data);const m=new Uint8Array(this.buf.length+a.length);m.set(this.buf);m.set(a,this.buf.length);
       const[ps,rest]=mqParse(m);this.buf=rest;if(this.buf.length>65536)this.buf=new Uint8Array(0);
       for(const p of ps){if(p.type===2){if(p.body[1]===0){this.ok=true;this.tries=0;ws.send(mqSub(1,this.subs));this.ping=setInterval(()=>{try{ws.send(new Uint8Array([0xC0,0]))}catch(e){}},20000);this.onState()}}
