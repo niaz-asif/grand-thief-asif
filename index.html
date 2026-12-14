@@ -53,6 +53,7 @@ body.touch .board div.row .ph{flex-basis:26px;height:4px}
 #xh::before,#xh::after{content:"";position:absolute;background:#fff;box-shadow:0 0 4px #000}
 #xh::before{left:12px;top:2px;width:2px;height:22px}
 #xh::after{top:12px;left:2px;height:2px;width:22px}
+#xh{transition:transform .15s}body.ads #xh{transform:scale(.55)}body.ads #xh::before,body.ads #xh::after{background:#5ff3ff}
 #xh i{position:absolute;inset:3px;border:2px solid #ff2e7e;border-radius:50%;opacity:0;transform:scale(1.6);transition:opacity .08s,transform .08s}
 #xh.hit i{opacity:1;transform:scale(1)}
 #hurt{position:absolute;inset:0;background:radial-gradient(ellipse at center,#0000 45%,#ff0033aa 100%);opacity:0;transition:opacity .25s}
@@ -173,6 +174,8 @@ button{font-family:inherit;cursor:pointer}
 #tjump{right:82px;bottom:0;width:50px;height:50px}
 #tuse{right:4px;bottom:82px;width:58px;height:58px;border-color:#ffd23d;color:#ffd23d;opacity:.85}
 #twep,#thorn{right:74px;bottom:62px;width:46px;height:46px}
+#taim{right:80px;bottom:118px;width:52px;height:52px;border-color:#2ee6ffaa;font-size:10px}
+#taim.on{background:#2ee6ff55;border-color:#5ff3ff;opacity:.9}
 #tmenu{position:absolute;top:calc(10px + env(safe-area-inset-top));left:50%;margin-left:-20px;width:40px;height:30px;border-radius:9px;font-size:12px}
 #rot{position:fixed;inset:0;z-index:8;display:none;place-items:center;align-content:center;gap:10px;background:#07060fe6;color:#fff;font:20px Bungee,sans-serif;text-align:center;padding:30px}
 #rot small{font:600 15px Rajdhani,sans-serif;color:#cbbcff}
@@ -269,6 +272,7 @@ body.touch .tkeys{font-size:13px;margin-top:12px;gap:3px 10px}
   <div id="tbtns">
     <button class="tb" id="tatk">PUNCH</button>
     <button class="tb" id="tjump">JUMP</button>
+    <button class="tb" id="taim" style="display:none">SCOPE</button>
     <button class="tb" id="tuse" style="display:none">TAKE</button>
     <button class="tb" id="twep" style="display:none">SWAP</button>
     <button class="tb" id="thorn" style="display:none">HORN</button>
@@ -305,7 +309,7 @@ body.touch .tkeys{font-size:13px;margin-top:12px;gap:3px 10px}
       <div><b>WASD</b> walk or drive</div>
       <div><b>Mouse</b> look and aim</div>
       <div><b>Click</b> shoot or swing</div>
-      <div><b>Right click</b> aim closer</div>
+      <div><b>Right click</b> aim down sights</div>
       <div><b>E</b> hijack or get out</div>
       <div><b>F</b> punch</div>
       <div><b>1 to 5</b> or wheel: weapons</div>
@@ -320,80 +324,22 @@ body.touch .tkeys{font-size:13px;margin-top:12px;gap:3px 10px}
       <div><b>FIRE / PUNCH</b> hold to attack, drag to aim</div>
       <div><b>Yellow button</b> hijack or get out</div>
       <div><b>JUMP / BRAKE</b> and <b>HORN</b></div>
-      <div><b>II</b> settings</div>
-    </div>
-    <div class="tiltbox">
-      <label>Gyro aiming</label>
-      <div class="seg" id="tiltA"></div>
-      <label for="tsensA">Gyro sensitivity</label>
-      <input type="range" id="tsensA" min="0.4" max="3" step="0.05">
-      <button class="full" id="trecA" type="button">Recenter gyro</button>
-      <div class="vstat" id="tstatA"></div>
-    </div>
-    </section>
-  </div>
-</div>
-<div id="menu" class="scr">
-  <div class="hero sm">
-    <div class="art" aria-hidden="true"><div class="sun"></div><div class="floor"></div><div class="line"></div><svg class="pl" viewBox="0 0 100 160" aria-hidden="true"><path d="M52 160c-2-40 0-78 8-104l4 1c-7 26-8 62-6 103z"/><path d="M62 52c-14-16-36-18-56-8 18-2 36 2 52 14z"/><path d="M62 52c-4-20-20-34-40-38 14 8 26 22 34 42z"/><path d="M62 52c8-18 24-28 44-28-16 6-30 18-38 34z"/><path d="M62 52c16-6 32-2 38 12-12-8-26-8-38-6z"/><path d="M62 52c-6 4-20 22-24 40 8-14 16-26 28-34z"/><circle cx="60" cy="56" r="5"/></svg><svg class="pr" viewBox="0 0 100 160" aria-hidden="true"><path d="M52 160c-2-40 0-78 8-104l4 1c-7 26-8 62-6 103z"/><path d="M62 52c-14-16-36-18-56-8 18-2 36 2 52 14z"/><path d="M62 52c-4-20-20-34-40-38 14 8 26 22 34 42z"/><path d="M62 52c8-18 24-28 44-28-16 6-30 18-38 34z"/><path d="M62 52c16-6 32-2 38 12-12-8-26-8-38-6z"/><path d="M62 52c-6 4-20 22-24 40 8-14 16-26 28-34z"/><circle cx="60" cy="56" r="5"/></svg></div>
-    <div class="logo" aria-hidden="true">Grand Thief Asif</div>
-    <div class="city">Dhaka City · Banani</div>
-    <span class="chip">Paused</span>
-  </div>
-  <div class="panel">
-    <nav class="mnav" aria-label="Pause menu"><button type="button" class="res" id="resume">Resume</button><button type="button" class="on" data-p="look">Display</button><button type="button" data-p="snd">Sound</button><button type="button" data-p="keys">Controls</button></nav>
-    <section class="pan on" data-p="look">
-      <label>Graphics</label>
-      <div class="seg" id="qm"></div>
-      <label>Time of day</label>
-      <div class="seg" id="dm"></div>
-      <label>Rain</label>
-      <div class="seg" id="rm"></div>
-      <label for="sens">Look speed</label>
-      <input type="range" id="sens" min="0.3" max="2.5" step="0.05">
-      <label for="bri">Brightness</label>
-      <input type="range" id="bri" min="0.6" max="2.2" step="0.05">
-      <button class="full" id="mfull">Full screen</button>
-      <div class="ftip" id="mftip">On iPhone: use Hide Toolbar from Safari's page menu in the address bar.</div>
-      <div class="fps" id="fps"></div>
-    </section>
-    <section class="pan" data-p="snd">
-      <label>Sound</label>
-      <div class="seg" id="sm"></div>
-      <label for="vol">Volume</label>
-      <input type="range" id="vol" min="0" max="1" step="0.05">
-      <label>Voices</label>
-      <button class="full" id="vtest" type="button">Hear a shout</button>
-      <button class="full" id="ttsb" type="button">Spoken Bangla (device voice): Off</button>
-      <div class="vstat" id="vstat"></div>
-    </section>
-    <section class="pan" data-p="keys">
-    <div class="keys">
-      <div><b>WASD</b> walk or drive</div>
-      <div><b>Mouse</b> look and aim</div>
-      <div><b>Click</b> shoot or swing</div>
-      <div><b>Right click</b> aim closer</div>
-      <div><b>E</b> hijack or get out</div>
-      <div><b>F</b> punch</div>
-      <div><b>1 to 5</b> or wheel: weapons</div>
-      <div><b>Shift</b> sprint, <b>Space</b> jump or brake</div>
-      <div><b>H</b> horn or bell</div>
-      <div><b>M</b> mute</div>
-      <div><b>Esc</b> menu</div>
-    </div>
-    <div class="keys tkeys">
-      <div><b>Left thumb</b> walk or drive, push far to run</div>
-      <div><b>Right thumb</b> drag to look</div>
-      <div><b>FIRE / PUNCH</b> hold to attack, drag to aim</div>
-      <div><b>Yellow button</b> hijack or get out</div>
-      <div><b>JUMP / BRAKE</b> and <b>HORN</b></div>
+      <div><b>SCOPE</b> aim down sights with a gun</div>
       <div><b>II</b> settings</div>
     </div>
     <div class="tiltbox">
       <label>Gyro aiming</label>
       <div class="seg" id="tiltB"></div>
-      <label for="tsensB">Gyro sensitivity</label>
+      <label for="tsensB">Gyro sensitivity, no scope</label>
       <input type="range" id="tsensB" min="0.4" max="3" step="0.05">
+      <label for="tadsB">Gyro sensitivity, scoped</label>
+      <input type="range" id="tadsB" min="0.2" max="3" step="0.05">
+      <label>Invert up and down</label>
+      <div class="seg" id="tinvB"></div>
+      <label>Scope button</label>
+      <div class="seg" id="adsmB"></div>
+      <label>Tilt to steer vehicles</label>
+      <div class="seg" id="tstrB"></div>
       <button class="full" id="trecB" type="button">Recenter gyro</button>
       <div class="vstat" id="tstatB"></div>
     </div>
@@ -402,10 +348,10 @@ body.touch .tkeys{font-size:13px;margin-top:12px;gap:3px 10px}
   </div>
 </div>
 <script>window.__eng={err:[]};addEventListener('error',function(e){if(e&&e.filename&&/three-bundle/.test(e.filename))__eng.err.push(String(e.message||'error').slice(0,120))},true);</script>
-<script src="three-bundle.js?v=202612140117" onload="__eng.got=1" onerror="__eng.err.push('three-bundle.js did not download')"></script>
+<script src="three-bundle.js?v=202612140129" onload="__eng.got=1" onerror="__eng.err.push('three-bundle.js did not download')"></script>
 <script>if(!window.THREE)document.write('<script src="three-bundle.js?retry='+Date.now()+'" onerror="__eng.err.push(\'the second try did not download\')"><\/script>');</script>
 <script>if(!window.THREE)document.write('<script src="https://cdn.jsdelivr.net/gh/niaz-asif/grand-thief-asif@main/three-bundle.js" crossorigin="anonymous" onerror="__eng.err.push(\'the backup copy did not download\')"><\/script>');</script>
-<script src="p2p.js?v=202612140117"></script>
+<script src="p2p.js?v=202612140129"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -422,8 +368,8 @@ const HPMAX=1000,DMGK=4; // players have 1000 health; damage numbers are scaled 
 const Q={low:{pr:1,bloom:false,shadow:0,lights:2,rain:1200,label:'Low'},high:{pr:1.5,bloom:true,shadow:1024,lights:5,rain:3000,label:'High'},ultra:{pr:2,bloom:true,shadow:2048,lights:8,rain:5000,label:'Ultra'}};
 let saved={};try{saved=JSON.parse(localStorage.getItem('thief-asif-3d')||'{}')||{}}catch(e){}
 const MOBILE=(('ontouchstart' in window)||navigator.maxTouchPoints>0)&&matchMedia('(pointer: coarse)').matches;
-const S={q:Q[saved.q]?saved.q:(MOBILE?'low':'high'),vol:saved.vol!=null?clamp(+saved.vol,0,1):.55,sens:+saved.sens||1,bri:+saved.bri||1.15,snd:saved.snd!==false,rain:saved.rain!==false,day:saved.day===true,tts:saved.tts===true,tilt:['look','steer'].includes(saved.tilt)?saved.tilt:'off',tsens:saved.tsens?clamp(+saved.tsens,.4,3):1,fp:false,name:typeof saved.name==='string'?saved.name:'Asif',color:/^#[0-9a-f]{6}$/i.test(saved.color)?saved.color:'#ff2e7e'};
-function save(){try{localStorage.setItem('thief-asif-3d',JSON.stringify({q:S.q,vol:S.vol,sens:S.sens,bri:S.bri,snd:S.snd,rain:S.rain,day:S.day,tts:S.tts,tilt:S.tilt,tsens:S.tsens,name:S.name,color:S.color}))}catch(e){}}
+const S={q:Q[saved.q]?saved.q:(MOBILE?'low':'high'),vol:saved.vol!=null?clamp(+saved.vol,0,1):.55,sens:+saved.sens||1,bri:+saved.bri||1.15,snd:saved.snd!==false,rain:saved.rain!==false,day:saved.day===true,tts:saved.tts===true,tilt:saved.tilt==='scope'||saved.tilt==='always'?saved.tilt:saved.tilt==='look'||saved.tilt==='steer'?'always':'off',tstr:saved.tstr===true||saved.tilt==='steer',tinv:saved.tinv===true,adsm:saved.adsm==='hold'?'hold':'tap',tads:saved.tads?clamp(+saved.tads,.2,3):1,tsens:saved.tsens?clamp(+saved.tsens,.4,3):1,fp:false,name:typeof saved.name==='string'?saved.name:'Asif',color:/^#[0-9a-f]{6}$/i.test(saved.color)?saved.color:'#ff2e7e'};
+function save(){try{localStorage.setItem('thief-asif-3d',JSON.stringify({q:S.q,vol:S.vol,sens:S.sens,bri:S.bri,snd:S.snd,rain:S.rain,day:S.day,tts:S.tts,tilt:S.tilt,tsens:S.tsens,tstr:S.tstr,tinv:S.tinv,adsm:S.adsm,tads:S.tads,name:S.name,color:S.color}))}catch(e){}}
 
 // ---------- renderer ----------
 const canvas=$('c');let renderer;
@@ -1393,7 +1339,7 @@ function maintain(){if(!me)return;const px=me.x,pz=me.z;
 let TOUCH=false;const TI={x:0,y:0,mag:0,brake:false,jumpQ:false};
 let joyId=null,joyOX=0,joyOY=0,touchIdle=0;const lookIds=new Map(),tState={};
 function touchOn(){if(TOUCH)return;TOUCH=true;document.body.classList.add('touch')}
-function touchLook(dx,dy){const k=.0058*S.sens;if(me&&me.veh){freeYaw+=dx*k;freePitch=clamp(freePitch-dy*k,-.6,.5);freeT=1.6}else{yaw+=dx*k;pitch=clamp(pitch-dy*k,-1.3,1.2)}}
+function touchLook(dx,dy){const k=.0058*S.sens*(aiming&&me&&!me.veh?.55:1);if(me&&me.veh){freeYaw+=dx*k;freePitch=clamp(freePitch-dy*k,-.6,.5);freeT=1.6}else{yaw+=dx*k;pitch=clamp(pitch-dy*k,-1.3,1.2)}}
 function canFull(){const d=document.documentElement;return !!((d.requestFullscreen||d.webkitRequestFullscreen)&&(document.fullscreenEnabled||document.webkitFullscreenEnabled))}
 const IOS=/iP(hone|od)/.test(navigator.userAgent||'')||(/Macintosh/.test(navigator.userAgent||'')&&navigator.maxTouchPoints>1&&!canFull());
 function goFull(){const d=document.documentElement;try{const p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{})}catch(e){}}
@@ -1423,6 +1369,7 @@ function initTouch(){
     const off=()=>{el.classList.remove('down');last=null;if(up)up()};el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('contextmenu',e=>e.preventDefault())};
   btn('tatk',()=>{if(!me||dead)return;firing=true;fireDone=false},()=>{firing=false},true);
   btn('tjump',()=>{if(me&&me.veh)TI.brake=true;else TI.jumpQ=true},()=>{TI.brake=false});
+  btn('taim',()=>{if(!me||dead||me.veh||!WEP[me.w].gun)return;aiming=S.adsm==='hold'?true:!aiming;TILT.last=null},()=>{if(S.adsm==='hold')aiming=false});
   btn('tuse',()=>useE());btn('twep',()=>{if(me&&!dead)cycleWep(1)});btn('thorn',()=>playerHorn());
   btn('tmenu',()=>{const m=$('menu');m.style.display=m.style.display==='flex'?'none':'flex';firing=false;TI.brake=false});
   $('rot').onclick=()=>{$('rot').classList.add('gone')}}
@@ -1431,6 +1378,7 @@ function touchUpd(dt){if(!TOUCH||!playing||!me)return;touchIdle+=dt;$('tbtns').c
   const c=me.veh,W=WEP[me.w],tip=$('tip').textContent;
   setT('tatk','txt',c&&!c.d.open?'PUNCH':W.gun?'FIRE':me.w==='fists'?'PUNCH':'SWING');setT('tjump','txt',c?'BRAKE':'JUMP');
   const use=c?'EXIT':/^E: jack/.test(tip)?'JACK':/snatch/.test(tip)?'SNATCH':/hijack/.test(tip)?'HIJACK':/take/.test(tip)?'TAKE':'';setT('tuse','show',!!use&&!dead);if(use)setT('tuse','txt',use);
+  const gunOn=!c&&W.gun&&!dead;setT('taim','show',gunOn);if(!gunOn&&aiming)aiming=false;$('taim').classList.toggle('on',aiming);
   setT('twep','show',!c&&me.weps.size>1&&!dead);setT('thorn','show',!!c&&!dead);
   document.body.classList.toggle('port',innerHeight>innerWidth)}
 // aim assist on touch: turn gently toward the nearest target close to the crosshair
@@ -1461,32 +1409,37 @@ function tiltStart(){if(TILT.on)return;if(typeof DeviceOrientationEvent==='undef
   if(TILT.asked)return;TILT.asked=true;const fail=()=>{TILT.perm='denied';TILT.asked=false;tiltStat()};
   try{const ps=[];if(typeof askO==='function')ps.push(askO.call(DeviceOrientationEvent));if(typeof askM==='function')ps.push(askM.call(DeviceMotionEvent).catch(()=>'denied'));
     Promise.all(ps).then(r=>{if(r[0]==='granted')tiltListen();else fail()}).catch(fail)}catch(e){fail()}}
+const gyroWanted=()=>S.tilt!=='off'||S.tstr;
 function tiltSet(v){S.tilt=v;TILT.msg='';if(v!=='off')tiltStart();tiltRecenter();tiltStat()}
 function tiltRecenter(){TILT.baseOk=false;TILT.x=0;TILT.last=null;TILT.pY=TILT.pP=0}
 function tiltStat(){let t;
-  if(S.tilt==='off')t='Off. Turn it on to aim by turning your phone, like gyro aiming in phone shooters.';
-  else if(TILT.perm==='denied')t='Motion access was not allowed. On iPhone, close this tab, open the game again and tap Gyro aim, then choose Allow.';
+  if(!gyroWanted())t='Off. Turn it on to aim by turning your phone. Scope only moves the view with the phone while you aim down sights.';
+  else if(TILT.perm==='denied')t='Motion access was not allowed. On iPhone, close this tab, open the game again and tap Scope only or Always on, then choose Allow.';
   else if(TILT.msg==='nosensor')t='This browser has no motion sensor for the game.';
   else if(TILT.msg==='nodata')t='No motion data is reaching the game. Some browsers and in-app views block it; the GitHub link in Safari or Chrome should work.';
-  else if(!TILT.on)t='Tap Gyro aim or Aim + steer to turn it on.';
-  else t=S.tilt==='look'?'On. Turn your phone to aim, on foot and in vehicles. It works upright or sideways.':'On. Turn your phone to aim on foot. In a vehicle, roll it left and right like a steering wheel.';
+  else if(!TILT.on)t='Tap Scope only or Always on to turn it on.';
+  else t=(S.tilt==='scope'?'On while scoped. Tap SCOPE with a gun, then turn your phone to fine-tune your aim; your thumb still works too.':S.tilt==='always'?'Always on. Turn your phone to aim, on foot and in vehicles; your thumb still works too.':'Gyro aiming is off.')+(S.tstr?' In a vehicle, roll the phone like a steering wheel.':'');
   for(const id of['tstatA','tstatB'])if($(id))$(id).textContent=t}
-function initTilt(){for(const sfx of['A','B']){const sl=$('tsens'+sfx),rc=$('trec'+sfx);if(!sl)continue;sl.value=S.tsens;
+function initTilt(){for(const x of['A','B']){const sl=$('tsens'+x),sa=$('tads'+x),rc=$('trec'+x);if(!sl)continue;sl.value=S.tsens;sa.value=S.tads;
     sl.oninput=e=>{S.tsens=clamp(+e.target.value,.4,3);for(const o of['tsensA','tsensB'])if($(o)!==e.target)$(o).value=S.tsens;save()};
-    rc.onclick=()=>{tiltRecenter();if(S.tilt!=='off')tiltStart();for(const id of['tstatA','tstatB'])if($(id))$(id).textContent='Recentered. Hold the phone the way you like to play.'}}
+    sa.oninput=e=>{S.tads=clamp(+e.target.value,.2,3);for(const o of['tadsA','tadsB'])if($(o)!==e.target)$(o).value=S.tads;save()};
+    rc.onclick=()=>{tiltRecenter();if(gyroWanted())tiltStart();for(const id of['tstatA','tstatB'])if($(id))$(id).textContent='Recentered. Hold the phone the way you like to play.'}}
   // a saved setting turns back on with the player's first tap (iPhone needs the tap to ask again)
-  if(S.tilt!=='off'){const first=()=>{removeEventListener('click',first,true);removeEventListener('touchend',first,true);tiltStart()};
+  if(gyroWanted()){const first=()=>{removeEventListener('click',first,true);removeEventListener('touchend',first,true);tiltStart()};
     addEventListener('click',first,true);addEventListener('touchend',first,true)}
   tiltStat()}
 const tiltDead=(v,d)=>Math.sign(v)*Math.max(0,Math.abs(v)-d);
 function tiltLook(dy,dp){const c=me.veh;if(c){freeYaw+=dy;freePitch=clamp(freePitch+dp,-.6,.5);if(Math.abs(dy)+Math.abs(dp)>.002)freeT=1.6}else{yaw+=dy;pitch=clamp(pitch+dp,-1.3,1.2)}}
-function tiltUpd(dt){TILT.x=0;if(S.tilt==='off'||!TILT.on||!playing||!me||dead||$('menu').style.display==='flex'){TILT.last=null;return}
-  const now=performance.now(),a=scrAng(),k=S.tsens||1,c=me.veh,steer=c&&S.tilt==='steer';
+let adsShown=false;
+function tiltUpd(dt){TILT.x=0;const scoped=!!(me&&!me.veh&&aiming&&WEP[me.w]&&WEP[me.w].gun&&!dead);if(scoped!==adsShown){adsShown=scoped;document.body.classList.toggle('ads',scoped)}
+  if(!gyroWanted()||!TILT.on||!playing||!me||dead||$('menu').style.display==='flex'){TILT.last=null;return}
+  const now=performance.now(),a=scrAng(),c=me.veh,steer=c&&S.tstr,look=S.tilt==='always'||(S.tilt==='scope'&&scoped),k=scoped?S.tads||1:S.tsens||1,inv=S.tinv?-1:1;
+  if(!steer&&!look){TILT.last=null;TILT.pY=TILT.pP=0;return}
   if(TILT.o&&now-TILT.oT<400){const p=gyroPose(a);
     if(steer){if(!TILT.baseOk){TILT.base=p[2];TILT.baseOk=true}TILT.x=clamp(-tiltDead(p[2]-TILT.base,.035)/(.45/k),-1,1);TILT.last=null;return}
     // a new screen rotation, or the first frame: take the pose as the new start so the view never jumps
     if(TILT.last&&TILT.lastA===a){let dh=Math.atan2(Math.sin(p[0]-TILT.last[0]),Math.cos(p[0]-TILT.last[0])),dp=p[1]-TILT.last[1];
-      if(Math.abs(p[3])>.94||Math.abs(TILT.last[3])>.94)dh=0;TILT.pY+=tiltDead(dh,.0003)*k;TILT.pP+=tiltDead(dp,.0003)*k}
+      if(Math.abs(p[3])>.94||Math.abs(TILT.last[3])>.94)dh=0;TILT.pY+=tiltDead(dh,.0003)*k;TILT.pP+=tiltDead(dp,.0003)*k*inv}
     TILT.last=p;TILT.lastA=a;
     // light smoothing: most of the turn lands within a few frames, sensor jitter is softened
     const f=1-Math.exp(-dt*28),ay=TILT.pY*f,ap=TILT.pP*f;TILT.pY-=ay;TILT.pP-=ap;tiltLook(ay,ap);return}
@@ -1497,7 +1450,7 @@ function tiltUpd(dt){TILT.x=0;if(S.tilt==='off'||!TILT.on||!playing||!me||dead||
     const roll=Math.atan2(gR,gU);if(!TILT.baseOk){TILT.base=roll;TILT.baseOk=true;return}
     const d=Math.atan2(Math.sin(roll-TILT.base),Math.cos(roll-TILT.base));TILT.x=clamp(-tiltDead(d,.04)/(.5/k),-1,1);return}
   if(!TILT.rr||now-TILT.rrT>150)return;const b=TILT.rr[1],gm=TILT.rr[2],D=Math.PI/180*dt*k;
-  tiltLook(-tiltDead(b*sa+gm*ca,1.5)*D,tiltDead(b*ca-gm*sa,1.5)*D)}
+  tiltLook(-tiltDead(b*sa+gm*ca,1.5)*D,tiltDead(b*ca-gm*sa,1.5)*D*inv)}
 // turning the phone mid-game: let go of any held stick or drag, and size everything to the new screen
 function onTurn(){joyId=null;TI.x=TI.y=TI.mag=0;lookIds.clear();const r=$('tring');if(r)r.classList.remove('on');TILT.last=null;
   for(const ms of[0,120,350,800])setTimeout(()=>{resize();document.body.classList.toggle('port',innerHeight>innerWidth)},ms)}
@@ -1790,7 +1743,7 @@ function lockMouse(){if(document.pointerLockElement===canvasEl)return;try{const 
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement===canvasEl){lockedOnce=true;$('menu').style.display='none'}else if(playing&&lockedOnce){$('menu').style.display='flex';firing=false;aiming=false}});
 document.addEventListener('pointerlockerror',()=>{lockRefused=true});
 addEventListener('mousemove',e=>{if(!playing||$('menu').style.display==='flex')return;const locked=document.pointerLockElement===canvasEl;if(!locked&&!lockRefused)return;
-  const k=.0022*S.sens;if(me&&me.veh){freeYaw+=e.movementX*k;freePitch=clamp(freePitch-e.movementY*k,-.6,.5);freeT=1.6}else{yaw+=e.movementX*k;pitch=clamp(pitch-e.movementY*k,-1.3,1.2)}});
+  const k=.0022*S.sens*(aiming&&me&&!me.veh?.6:1);if(me&&me.veh){freeYaw+=e.movementX*k;freePitch=clamp(freePitch-e.movementY*k,-.6,.5);freeT=1.6}else{yaw+=e.movementX*k;pitch=clamp(pitch-e.movementY*k,-1.3,1.2)}});
 canvasEl.addEventListener('mousedown',e=>{if(!playing)return;audioInit();if(document.pointerLockElement!==canvasEl&&!lockRefused){lockMouse();return}if(e.button===0){firing=true;fireDone=false}if(e.button===2)aiming=true});
 addEventListener('mouseup',e=>{if(e.button===0)firing=false;if(e.button===2)aiming=false});
 canvasEl.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1806,7 +1759,7 @@ const COLORS=['#ff2e7e','#2ee6ff','#ffd23d','#3dff9a','#a45cff','#ff8a3d','#ffff
 function seg(id,opts,cur,fn){const box=$(id);box.textContent='';for(const[v,l]of opts){const b=document.createElement('button');b.textContent=l;if(v===cur)b.className='on';b.onclick=()=>{fn(v);save();segs()};box.appendChild(b)}}
 function segs(){const ql=Object.entries(Q).map(([k,v])=>[k,v.label]);seg('qs',ql,S.q,v=>{S.q=v;applyQuality()});seg('qm',ql,S.q,v=>{S.q=v;applyQuality()});
   const dn=[[false,'Night'],[true,'Day']];seg('dn',dn,S.day,v=>{S.day=v;applyTime()});seg('dm',dn,S.day,v=>{S.day=v;applyTime()});seg('rm',[[true,'On'],[false,'Off']],S.rain,v=>{S.rain=v;applyQuality()});seg('sm',[[true,'On'],[false,'Off']],S.snd,v=>{S.snd=v});
-  const tl=[['off','Off'],['look','Gyro aim'],['steer','Aim + steer']];seg('tiltA',tl,S.tilt,tiltSet);seg('tiltB',tl,S.tilt,tiltSet);
+  const tl=[['off','Off'],['scope','Scope only'],['always','Always on']],oo=[[false,'Off'],[true,'On']],am=[['tap','Tap'],['hold','Hold']];for(const x of'AB'){seg('tilt'+x,tl,S.tilt,tiltSet);seg('tinv'+x,oo,S.tinv,v=>{S.tinv=v});seg('tstr'+x,oo,S.tstr,v=>{S.tstr=v;if(v)tiltStart();tiltRecenter();tiltStat()});seg('adsm'+x,am,S.adsm,v=>{S.adsm=v;aiming=false})}
   const sw=$('sw');sw.textContent='';for(const c of COLORS){const b=document.createElement('button');b.style.background=c;b.style.color=c;b.setAttribute('aria-label','Color '+c);if(c===S.color)b.className='on';b.onclick=()=>{S.color=c;save();segs()};sw.appendChild(b)}}
 // menu tabs: each panel shows one section at a time
 if(document.querySelectorAll)for(const nav of document.querySelectorAll('.mnav'))nav.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-p]');if(!b)return;const root=nav.closest('.panel');
