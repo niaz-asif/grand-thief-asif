@@ -178,6 +178,8 @@ button{font-family:inherit;cursor:pointer}
 #rot small{font:600 15px Rajdhani,sans-serif;color:#cbbcff}
 body.touch #rot.show:not(.gone){display:grid}
 .tkeys{display:none}
+.tiltbox{display:none;margin-top:16px;padding-top:12px;border-top:1px solid #ffffff12}
+body.touch .tiltbox{display:block}
 body.touch .keys{display:none}
 body.touch .tkeys{display:grid}
 body.touch .tip{display:none!important}
@@ -320,6 +322,14 @@ body.touch .tkeys{font-size:13px;margin-top:12px;gap:3px 10px}
       <div><b>JUMP / BRAKE</b> and <b>HORN</b></div>
       <div><b>II</b> settings</div>
     </div>
+    <div class="tiltbox">
+      <label>Tilt the phone</label>
+      <div class="seg" id="tiltA"></div>
+      <label for="tsensA">Tilt sensitivity</label>
+      <input type="range" id="tsensA" min="0.4" max="2" step="0.05">
+      <button class="full" id="trecA" type="button">Recenter tilt</button>
+      <div class="vstat" id="tstatA"></div>
+    </div>
     </section>
   </div>
 </div>
@@ -379,15 +389,23 @@ body.touch .tkeys{font-size:13px;margin-top:12px;gap:3px 10px}
       <div><b>JUMP / BRAKE</b> and <b>HORN</b></div>
       <div><b>II</b> settings</div>
     </div>
+    <div class="tiltbox">
+      <label>Tilt the phone</label>
+      <div class="seg" id="tiltB"></div>
+      <label for="tsensB">Tilt sensitivity</label>
+      <input type="range" id="tsensB" min="0.4" max="2" step="0.05">
+      <button class="full" id="trecB" type="button">Recenter tilt</button>
+      <div class="vstat" id="tstatB"></div>
+    </div>
     </section>
     <div class="cbar"><button class="sharebtn" type="button">Share the game link</button></div>
   </div>
 </div>
 <script>window.__eng={err:[]};addEventListener('error',function(e){if(e&&e.filename&&/three-bundle/.test(e.filename))__eng.err.push(String(e.message||'error').slice(0,120))},true);</script>
-<script src="three-bundle.js?v=202612131949" onload="__eng.got=1" onerror="__eng.err.push('three-bundle.js did not download')"></script>
+<script src="three-bundle.js?v=202612140102" onload="__eng.got=1" onerror="__eng.err.push('three-bundle.js did not download')"></script>
 <script>if(!window.THREE)document.write('<script src="three-bundle.js?retry='+Date.now()+'" onerror="__eng.err.push(\'the second try did not download\')"><\/script>');</script>
 <script>if(!window.THREE)document.write('<script src="https://cdn.jsdelivr.net/gh/niaz-asif/grand-thief-asif@main/three-bundle.js" crossorigin="anonymous" onerror="__eng.err.push(\'the backup copy did not download\')"><\/script>');</script>
-<script src="p2p.js?v=202612131949"></script>
+<script src="p2p.js?v=202612140102"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -404,8 +422,8 @@ const HPMAX=1000,DMGK=4; // players have 1000 health; damage numbers are scaled 
 const Q={low:{pr:1,bloom:false,shadow:0,lights:2,rain:1200,label:'Low'},high:{pr:1.5,bloom:true,shadow:1024,lights:5,rain:3000,label:'High'},ultra:{pr:2,bloom:true,shadow:2048,lights:8,rain:5000,label:'Ultra'}};
 let saved={};try{saved=JSON.parse(localStorage.getItem('thief-asif-3d')||'{}')||{}}catch(e){}
 const MOBILE=(('ontouchstart' in window)||navigator.maxTouchPoints>0)&&matchMedia('(pointer: coarse)').matches;
-const S={q:Q[saved.q]?saved.q:(MOBILE?'low':'high'),vol:saved.vol!=null?clamp(+saved.vol,0,1):.55,sens:+saved.sens||1,bri:+saved.bri||1.15,snd:saved.snd!==false,rain:saved.rain!==false,day:saved.day===true,tts:saved.tts===true,fp:false,name:typeof saved.name==='string'?saved.name:'Asif',color:/^#[0-9a-f]{6}$/i.test(saved.color)?saved.color:'#ff2e7e'};
-function save(){try{localStorage.setItem('thief-asif-3d',JSON.stringify({q:S.q,vol:S.vol,sens:S.sens,bri:S.bri,snd:S.snd,rain:S.rain,day:S.day,tts:S.tts,name:S.name,color:S.color}))}catch(e){}}
+const S={q:Q[saved.q]?saved.q:(MOBILE?'low':'high'),vol:saved.vol!=null?clamp(+saved.vol,0,1):.55,sens:+saved.sens||1,bri:+saved.bri||1.15,snd:saved.snd!==false,rain:saved.rain!==false,day:saved.day===true,tts:saved.tts===true,tilt:['look','steer'].includes(saved.tilt)?saved.tilt:'off',tsens:saved.tsens?clamp(+saved.tsens,.4,2):1,fp:false,name:typeof saved.name==='string'?saved.name:'Asif',color:/^#[0-9a-f]{6}$/i.test(saved.color)?saved.color:'#ff2e7e'};
+function save(){try{localStorage.setItem('thief-asif-3d',JSON.stringify({q:S.q,vol:S.vol,sens:S.sens,bri:S.bri,snd:S.snd,rain:S.rain,day:S.day,tts:S.tts,tilt:S.tilt,tsens:S.tsens,name:S.name,color:S.color}))}catch(e){}}
 
 // ---------- renderer ----------
 const canvas=$('c');let renderer;
@@ -756,7 +774,7 @@ function weaponMesh(w){const g=new T.Group();const M=(geo,m)=>{const x=new T.Mes
   return g}
 function shade(c,k){_kc.set(c);_kc.multiplyScalar(k);return '#'+_kc.getHexString()}
 // smooth parts: tapered capsules and lathed shapes, cached by size
-const HSEG=()=>S.q==='low'?8:14;
+const HSEG=()=>S.q==='low'?8:S.q==='ultra'?18:15;
 const lathCache=new Map();
 function latheG(pts,seg){const k=pts.join(',')+'|'+seg;let g=lathCache.get(k);if(!g){const v=[];for(let i=0;i<pts.length;i+=2)v.push(new T.Vector2(pts[i],pts[i+1]));g=new T.LatheGeometry(v,seg);lathCache.set(k,g)}return g}
 // a capsule whose top radius r1 and bottom radius r2 differ; centred, length len between the cap centres
@@ -764,6 +782,19 @@ function taperG(r1,r2,len,seg){const k=r1+'|'+r2+'|'+len+'|'+seg;let g=lathCache
   for(let i=0;i<=n;i++){const t=-HP+(HP+a)*i/n;v.push(new T.Vector2(Math.max(1e-4,Math.cos(t)*r2),-h+Math.sin(t)*r2))}
   for(let i=0;i<=n;i++){const t=a+(HP-a)*i/n;v.push(new T.Vector2(Math.max(1e-4,Math.cos(t)*r1),h+Math.sin(t)*r1))}
   g=new T.LatheGeometry(v,seg);lathCache.set(k,g);return g}
+// the head as one smooth surface: a sphere pushed into a jaw, chin, cheekbones, brow and eye sockets
+const headCache=new Map(),hsm=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
+function headG(seg){let g=headCache.get(seg);if(g)return g;g=new T.SphereGeometry(1,seg*2,Math.round(seg*1.5));const p=g.attributes.position;
+  for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const lo=hsm(.1,-1,y),fr=Math.max(0,z),ax=Math.abs(x);
+    x*=1-.3*lo;z*=z<0?1-.4*lo*lo:1-.04*lo;
+    x*=1+.06*Math.exp(-Math.pow((y+.1)/.2,2))*fr;
+    z+=.1*Math.exp(-Math.pow((y+.45)/.3,2))*Math.exp(-Math.pow(x/.45,2))*fr;
+    z+=.07*Math.exp(-Math.pow((y-.32)/.1,2))*Math.exp(-Math.pow(ax/.6,4))*fr*fr;
+    z-=.045*Math.exp(-(Math.pow((ax-.36)/.17,2)+Math.pow((y-.12)/.12,2)))*fr;
+    z+=.08*Math.exp(-Math.pow((y+.8)/.15,2))*Math.exp(-Math.pow(x/.35,2))*fr;
+    if(y<0)y*=1+.06*lo;if(z<0&&y>0)z*=1+.07*y;
+    p.setXYZ(i,x*.108,y*.14,z*.118)}
+  g.computeVertexNormals();headCache.set(seg,g);return g}
 const sphCache=new Map();
 function sphG(w,h,t0=0,tl=Math.PI){const k=w+'|'+h+'|'+t0+'|'+tl;let g=sphCache.get(k);if(!g){g=new T.SphereGeometry(1,w,h,0,TAU,t0,tl);sphCache.set(k,g)}return g}
 // soft shading baked into the vertex colours: lit from above, darker underneath
@@ -782,6 +813,7 @@ function makeHuman(o){
   const wz=fem?.7:.66,hipR=fem?.185:.172;
   K.add('p',latheG([0,.84,.13,.85,hipR,.9,hipR-.004,.97,.158,1.03,.15,1.06],Q2),0,0,0,0,0,0,1,1,wz,bot);
   if(!fem&&!o.panjabi)K.add('p',latheG([.16,.985,.162,.995,.162,1.035,.158,1.045],Q2),0,0,0,0,0,0,1,1,wz+.02,cop?'#0b0b0e':'#2a1a10');
+  if(!fem&&!o.panjabi&&!o.lungi)K.box('p',.042,.03,.012,0,1.015,.113,0,0,0,cop?'#c9a227':'#9a9aa0');
   if(o.panjabi)K.add('p',latheG([.205,.6,.215,.63,.195,.82,.17,.98,.155,1.06],Q2),0,0,0,0,0,0,1,1,wz+.04,top);
   if(o.lungi)K.add('p',latheG([.215,.12,.225,.16,.205,.5,.18,.86,.16,.97],Q2),0,0,0,0,0,0,1,1,wz+.06,bot);
   if(fem)K.add('p',latheG([.27,.05,.275,.09,.24,.45,.2,.8,.17,.98,.155,1.05],Q2),0,0,0,0,0,0,1,1,.82,bot);
@@ -791,14 +823,14 @@ function makeHuman(o){
   const shoulder=fem?.178:.205,chestR=fem?.168:.188;
   const torso=[0,-.06,.15,-.05,.148,.02,chestR-.02,.14,chestR,.25,shoulder,.36,shoulder-.012,.42,.13,.475,.06,.5,0,.505];
   K.add('c',latheG(torso,Q2),0,0,0,0,0,0,1,1,fem?.74:.64,top);
-  for(const sx of[-1,1])K.add('c',SM,sx*(shoulder-.022),.395,0,0,0,sx*.3,.07,.062,.07,top);
+  for(const sx of[-1,1])K.add('c',SM,sx*(shoulder-.026),.392,0,0,0,sx*.35,.06,.05,.062,top);
   K.add('c',taperG(.058,.064,.07,Q2),0,.53,.005,0,0,0,1,1,1,skin);
   K.add('c',KG.torus,0,.475,.005,HP,0,0,.075,.075,.5,shade(top,.82));
   if(o.hero){K.add('c',latheG([.0,.1,.12,.1,.17,.18,.175,.3,.12,.44,0,.44],Q2),0,0,.05,0,0,0,.82,1,.6,'#eeede6');
     for(const sx of[-1,1]){K.box('c',.07,.38,.03,sx*.085,.22,.122,-.1,0,sx*.14,shade(top,.72));K.box('c',.06,.05,.03,sx*.13,.4,.115,-.2,sx*.4,0,shade(top,.6))}
     K.add('c',KG.torus,0,.43,.075,1.2,0,0,.06,.06,.06,'#e0c878')}
   if(o.panjabi){for(let i=0;i<3;i++)K.add('c',SPs,0,.42-i*.055,.122-i*.004,0,0,0,.011,.011,.008,'#f2efe6')}
-  else if(!fem&&!o.hero){for(let i=0;i<4;i++)K.add('c',SPs,0,.4-i*.1,.124,0,0,0,.009,.009,.006,shade(top,.6));K.box('c',.11,.04,.03,.06,.42,.105,0,0,-.5,shade(top,.88));K.box('c',.11,.04,.03,-.06,.42,.105,0,0,.5,shade(top,.88))}
+  else if(!fem&&!o.hero){K.add('c',latheG([.152,-.075,.158,-.06,.156,-.035],Q2),0,0,0,0,0,0,1,1,.69,shade(top,.9));if(!cop)K.box('c',.06,.065,.012,.075,.3,.118,-.08,0,0,shade(top,.88));for(let i=0;i<4;i++)K.add('c',SPs,0,.4-i*.1,.124,0,0,0,.009,.009,.006,shade(top,.6));K.box('c',.085,.03,.012,.042,.418,.112,-.25,0,-.8,shade(top,.9));K.box('c',.085,.03,.012,-.042,.418,.112,-.25,0,.8,shade(top,.9))}
   if(fem){K.add('c',latheG([.18,.02,.185,.06,.17,.2,.14,.3],Q2),0,0,0,0,0,0,1,1,.78,o.accent2||shade(bot,1.3));K.box('c',.07,.52,.02,.05,.22,.128,0,0,-.55,o.accent2||shade(bot,1.3));K.box('c',.08,.42,.02,-.09,.18,-.13,0,0,.5,o.accent2||shade(bot,1.3))}
   if(cop){K.box('c',.07,.05,.02,.09,.32,.125,0,0,0,'#e8b400');for(const sx of[-1,1])K.box('c',.1,.025,.13,sx*.17,.43,0,0,0,sx*.25,shade(top,.7))}
   if(o.kind==='gang'||o.vest){const vc=o.vest||shade(top,.6);K.add('c',latheG([.16,.02,.2,.12,.205,.3,.19,.4,.12,.44],Q2),0,0,0,0,0,0,1.02,1,.7,vc)}
@@ -808,16 +840,12 @@ function makeHuman(o){
   if(o.accent){for(const sx of[-.16,.16]){const s=new T.Mesh(KG.box,glow(o.accent,2.2));s.scale.set(.022,.34,.02);s.position.set(sx,.24,.118);s.rotation.z=sx>0?-.1:.1;chest.add(s)}}
   // head: skull, cheeks, jaw, nose, lips, eyes with irises and a catch-light, brows, ears, hair
   const head=new T.Group();head.position.y=.56;chest.add(head);
-  K.add('h',SP,0,.155,-.005,0,0,0,.108,.126,.118,skin);
-  K.add('h',SP,0,.085,.022,0,0,0,.086,.072,.09,skin);
-  for(const sx of[-1,1])K.add('h',SM,sx*.05,.112,.05,0,0,0,.036,.028,.034,skin);
-  K.add('h',SM,0,.05,.062,0,0,0,.032,.024,.028,skin);
+  K.add('h',headG(Q2<10?10:16),0,.14,-.005,0,0,0,1,1,1,skin);
   K.add('h',taperG(.012,.02,.035,8),0,.125,.108,-.35,0,0,1,1,1,dark);K.add('h',SM,0,.108,.118,0,0,0,.02,.014,.016,dark);
   K.add('h',SM,0,.079,.1,0,0,0,.026,.008,.012,lip);K.add('h',SM,0,.069,.097,0,0,0,.022,.009,.012,shade(lip,1.08));
   for(const sx of[-1,1]){const ex=sx*.04;
     K.add('h',SM,ex,.158,.094,0,0,0,.023,.016,.012,'#f4f0e8');K.add('h',SPs,ex,.157,.104,0,0,0,.011,.011,.006,'#1c100a');
     K.add('h',SPs,ex+.004,.161,.109,0,0,0,.0025,.0025,.002,'#ffffff');
-    K.add('h',SM,ex,.173,.097,0,0,0,.025,.006,.011,dark);
     K.add('h',taperG(.006,.008,.035,6),ex,.186,.104,0,0,HP+sx*.14,1,1,1,fem?shade(hair,1.2):hair);
     K.add('h',SM,sx*.108,.14,-.005,0,sx*.3,0,.018,.034,.026,dark);if(fem)K.add('h',SPs,sx*.108,.1,0,0,0,0,.008,.008,.008,'#e8c050')}
   // hair and headwear
@@ -826,7 +854,7 @@ function makeHuman(o){
   else if(o.tupi){K.add('h',latheG([0,0,.118,0,.12,.07,0,.075],Q2),0,.215,-.005,-.06,0,0,1,1,1.05,'#f5f5f0');HS(.118,.135,.128,.155,-.008,hair,1.7,-.4)}
   else if(o.hero){HS(.117,.136,.127,.155,-.007,shade(hair,1.6),1.62,-.3);HS(.119,.12,.13,.18,-.012,hair,1.05);
     K.add('h',SP,0,.25,.045,-.5,0,0,.085,.05,.085,hair);K.add('h',SP,0,.252,.085,-.3,0,0,.06,.035,.05,shade(hair,1.4));
-    K.add('h',SP,0,.075,.026,0,0,0,.09,.062,.094,shade(skin,.78))}
+}
   else if(fem){HS(.119,.138,.129,.155,-.006,hair,1.5,-.25);K.add('h',SP,0,.1,-.075,0,0,0,.105,.15,.075,hair);K.add('h',SP,0,.12,-.155,0,0,0,.06,.06,.055,hair);
     K.add('h',taperG(.011,.011,.02,6),0,.195,.112,0,0,HP,1,1,1,'#c8102e')}
   else{HS(.119,.137,.129,.155,-.007,hair,1.45,-.35);K.add('h',SP,0,.235,.03,-.3,0,0,.1,.045,.09,hair)}
@@ -834,13 +862,15 @@ function makeHuman(o){
   if(o.kind==='gang'&&!o.rival)K.add('h',SP,0,.075,.03,0,0,0,.098,.06,.1,o.mask||'#c8102e');
   if(o.rival)K.add('h',latheG([.128,0,.13,.03,.127,.045],Q2),0,.2,-.01,-.15,0,0,1,1,1.05,'#c8102e');
   mk('h',head,.22);
+  // eyelids: one small mesh, scaled down from the top of the eyes to blink or squint
+  for(const sx of[-1,1])K.add('l',SM,sx*.04,-.016,.095,0,0,0,.026,.017,.0165,dark);const lid=mk('l',head,.1);lid.castShadow=false;lid.position.y=.174;lid.scale.y=.2;
   if(o.accent){const v=new T.Mesh(KG.box,glow(o.accent,2.4));v.scale.set(.17,.018,.03);v.position.set(0,.205,.105);head.add(v)}
   // legs: hip pivot, thigh, knee pivot, shin, ankle pivot and a rounded shoe
   const legC=fem?skin:o.lungi?skin:bot;
   const leg=sx=>{const p=new T.Group();p.position.set(sx,.92,0);body.add(p);
-    K.add('t',taperG(.088,.068,.3,Q2),0,-.22,.005,0,0,0,1,1,1,fem||o.lungi?skin:bot);mk('t',p);
-    const k=new T.Group();k.position.y=-.45;p.add(k);K.add('s',taperG(.066,.048,.28,Q2),0,-.19,0,0,0,0,1,1,1,legC);K.add('s',SM,0,.005,.008,0,0,0,.071,.07,.072,fem||o.lungi?skin:bot);
-    if(!fem&&!o.lungi)K.add('s',latheG([.06,0,.062,.03,.058,.05],Q2),0,-.37,0,0,0,0,1,1,1,shade(bot,.85));mk('s',k);
+    K.add('t',taperG(.088,.068,.3,Q2),0,-.22,.005,0,0,0,1,1,1,fem||o.lungi?skin:bot);mk('t',p,.14);
+    const k=new T.Group();k.position.y=-.45;p.add(k);K.add('s',taperG(.066,.048,.28,Q2),0,-.19,0,0,0,0,1,1,1,legC);K.add('s',SM,0,.005,.006,0,0,0,.066,.066,.066,fem||o.lungi?skin:bot);
+    if(!fem&&!o.lungi)K.add('s',latheG([.06,0,.062,.03,.058,.05],Q2),0,-.37,0,0,0,0,1,1,1,shade(bot,.85));mk('s',k,.14);
     const a=new T.Group();a.position.y=-.4;k.add(a);
     const sh=o.hero?'#f2f1ec':fem||o.lungi?'#5a3a20':cop?'#0c0c0e':'#1a1716';
     K.add('a',SM,0,-.03,.07,0,0,0,.056,.045,.1,sh);K.add('a',SM,0,-.025,-.015,0,0,0,.052,.05,.06,sh);
@@ -850,27 +880,32 @@ function makeHuman(o){
   const legL=leg(.098),legR=leg(-.098);
   // arms: shoulder pivot, upper arm, elbow pivot, forearm, hand with a thumb
   const arm=sx=>{const p=new T.Group();p.position.set(sx*(shoulder+.008),.41,0);chest.add(p);
-    K.add('u',taperG(.062,.052,.19,Q2),0,-.14,0,0,0,0,1,1,1,top);mk('u',p);
+    K.add('u',taperG(.062,.052,.19,Q2),0,-.14,0,0,0,0,1,1,1,top);if(!long&&!fem)K.add('u',latheG([.055,0,.058,.012,.058,.028,.054,.04],Q2),0,-.27,0,0,0,0,1,1,1,shade(top,.88));mk('u',p,.14);
     const e=new T.Group();e.position.y=-.29;p.add(e);
-    K.add('f',taperG(.05,.04,.16,Q2),0,-.11,0,0,0,0,1,1,1,long?top:skin);K.add('f',SM,0,.0,0,0,0,0,.054,.054,.054,top);
+    K.add('f',taperG(.05,.04,.16,Q2),0,-.11,0,0,0,0,1,1,1,long?top:skin);K.add('f',SM,0,.0,0,0,0,0,.051,.051,.051,top);
     if(long)K.add('f',latheG([.046,0,.05,.015,.046,.03],Q2),0,-.215,0,0,0,0,1,1,1,o.hero?'#eeede6':shade(top,.85));
-    K.add('f',SM,0,-.27,.005,0,0,0,.042,.05,.026,skin);K.add('f',SM,0,-.315,.01,.15,0,0,.038,.036,.024,skin);
-    K.add('f',taperG(.013,.011,.035,6),-sx*.03,-.275,.022,-.4,0,sx*.5,1,1,1,skin);
+    K.add('f',SM,0,-.272,.003,0,0,0,.025,.05,.04,skin);
+    const FG=taperG(.0105,.0088,.038,6);for(let i=0;i<4;i++)K.add('f',FG,-sx*(.006+.002*Math.abs(i-1.5)),-.33-(i===1||i===2?.004:0),.025-.0165*i,.04*(i-1.5),0,-sx*(.28+.04*i),1,i===1?1.08:i===3?.82:1,1,skin);
+    K.add('f',taperG(.012,.0095,.036,6),-sx*.014,-.275,.038,-.6,0,-sx*.35,1,1,1,skin);
+    if(fem)for(const by of[-.205,-.222])K.add('f',KG.torus,0,by,0,HP,0,0,.046,.046,.07,'#e0b040');
     if(o.hero&&sx<0)K.add('f',latheG([.047,0,.048,.03],Q2),0,-.235,0,0,0,0,1,1,1,'#111');
-    mk('f',e,.25);p.elbow=e;return p};
+    mk('f',e,.14);p.elbow=e;return p};
   const armL=arm(1),armR=arm(-1);
   const hold=new T.Group();hold.position.set(0,-.31,.02);armR.elbow.add(hold);
-  return{g,body,chest,legL,legR,armL,armR,head,hold,sk:fem?.45:o.lungi?.32:o.panjabi?.75:1,wep:'',ph:Math.random()*6,voice:o.voice||(fem?rand(1.35,1.6):rand(.8,1.15)),fem}}
+  return{g,body,chest,legL,legR,armL,armR,head,hold,lid,sk:fem?.45:o.lungi?.32:o.panjabi?.75:1,wep:'',ph:Math.random()*6,voice:o.voice||(fem?rand(1.35,1.6):rand(.8,1.15)),fem}}
 function disposeHuman(h){if(!h)return;h.g.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.userData.own)o.geometry.dispose()})}
 function setWeapon(h,w){if(h.wep===w)return;h.wep=w;h.hold.clear();if(w&&w!=='fists')h.hold.add(weaponMesh(w))}
 function poseHuman(h,dt,o){h.ph+=dt*(o.mv||0)*1.9;const amt=Math.min(1,(o.mv||0)/3),run=clamp(((o.mv||0)-4)/4,0,1),sw=Math.sin(h.ph);const L=h.legL,R=h.legR,AL=h.armL,AR=h.armR,C=h.chest;
   h.fl=Math.max(0,(h.fl||0)-dt*3.2);
   if(o.dead){const k=Math.min(1,dt*6);h.body.rotation.x=lerp(h.body.rotation.x,-HP,k);h.body.position.y=lerp(h.body.position.y,.18,k);h.body.position.z=lerp(h.body.position.z,-.9,k);C.rotation.set(lerp(C.rotation.x,.1,k),0,0);
-    AL.rotation.x=lerp(AL.rotation.x,-2.6,k);AR.rotation.x=lerp(AR.rotation.x,-2.4,k);AL.rotation.z=lerp(AL.rotation.z,.4,k);AR.rotation.z=lerp(AR.rotation.z,-.5,k);L.knee.rotation.x=lerp(L.knee.rotation.x,.5,k);h.head.rotation.y=lerp(h.head.rotation.y,.5,k);return}
+    AL.rotation.x=lerp(AL.rotation.x,-2.6,k);AR.rotation.x=lerp(AR.rotation.x,-2.4,k);AL.rotation.z=lerp(AL.rotation.z,.4,k);AR.rotation.z=lerp(AR.rotation.z,-.5,k);L.knee.rotation.x=lerp(L.knee.rotation.x,.5,k);h.head.rotation.y=lerp(h.head.rotation.y,.5,k);if(h.lid)h.lid.scale.y=1;return}
   const J=[L.rotation,R.rotation,L.knee.rotation,R.knee.rotation,AL.rotation,AR.rotation,AL.elbow.rotation,AR.elbow.rotation,h.body.rotation,C.rotation,L.ank.rotation,R.ank.rotation,AL.elbow.rotation,h.head.rotation],prev=h._pv||(h._pv=new Float32Array(J.length*3));
   J.forEach((r,i)=>{prev[i*3]=r.x;prev[i*3+1]=r.y;prev[i*3+2]=r.z});
   h.ib=(h.ib||0)+dt;
   poseRaw(h,dt,o,amt,run,sw,L,R,AL,AR,C);
+  // blink every few seconds, squint when hurt, breathe
+  h.bk=(h.bk==null?rand(.5,4):h.bk)-dt;if(h.bk<0)h.bk=rand(2.2,5.5);if(h.lid)h.lid.scale.y=h.bk<.13?1:Math.min(1,.2+h.fl*.55);
+  const bz=Math.sin(h.ib*1.9)*(1-amt*.7);C.scale.set(1+bz*.006,1,1+bz*.012);
   h.head.rotation.x=(o.aim?-(o.pitch||0)*.45:Math.sin(h.ib*1.7)*.025)-C.rotation.x*.6-h.fl*.35;h.head.rotation.y=-C.rotation.y*.7;
   if(dt>0){const k=1-Math.exp(-dt*(o.swing>0||h.fl>.5?30:14));J.forEach((r,i)=>{r.x=lerp(prev[i*3],r.x,k);r.y=lerp(prev[i*3+1],r.y,k);r.z=lerp(prev[i*3+2],r.z,k)})}}
 function poseRaw(h,dt,o,amt,run,sw,L,R,AL,AR,C){
@@ -1229,7 +1264,7 @@ function cycleWep(dir){const own=WORDER.filter(w=>me.weps.has(w));const i=own.in
 function nearVehicle(px,pz,maxd){let best=null,bd=maxd;for(const c of vehs){if(c===me.veh||c.broke===2)continue;const fx=Math.cos(c.a),fz=Math.sin(c.a),dx=px-c.x,dz=pz-c.z,al=clamp(dx*fx+dz*fz,-c.d.L/2,c.d.L/2);const d=hyp(dx-fx*al,dz-fz*al)-c.d.W/2;if(d<bd){bd=d;best=c}}return best}
 function nearRemoteVeh(px,pz){for(const[id,r]of remotes)if(r.vt&&!r.dead&&hyp(r.x-px,r.z-pz)<(VT[r.vt]?VT[r.vt].L/2+2.2:3))return[id,r];return null}
 function enterVeh(c){if(c.driver){const cop=c.cop;const n=knockRider(c);if(n){n.h.yellT=0;yell(n.h,'jack',n.x,n.z)}addHeat(cop?1.2:.45);pop(c.x,2.4,c.z,c.d.open?'SNATCHED!':'HIJACKED!','#ff2e7e');sfx('punch',.8)}
-  c.ai=false;c.mine=true;c.vr=0;me.veh=c;seatRider(c.m,me.h);me.h.g.visible=true;poseHuman(me.h,0,{seated:c.d.ride||'car'});freeYaw=0;feed('You took a '+VNAME[c.type],'#ffd23d');sfx('door',.6)}
+  c.ai=false;c.mine=true;c.vr=0;me.veh=c;seatRider(c.m,me.h);me.h.g.visible=true;poseHuman(me.h,0,{seated:c.d.ride||'car'});freeYaw=0;tiltRecenter();feed('You took a '+VNAME[c.type],'#ffd23d');sfx('door',.6)}
 function ejectMe(byOther){const c=me.veh;if(!c)return;me.veh=null;c.mine=false;c.m.body.remove(me.h.g);scene.add(me.h.g);me.h.g.visible=true;c.m.rider=null;
   const rx=-Math.sin(c.a),rz=Math.cos(c.a),off=c.d.W/2+.8;let x=c.x+rx*off,z=c.z+rz*off;if(hitsSolid(x,z,.45)){x=c.x-rx*off;z=c.z-rz*off}if(hitsSolid(x,z,.45)){const s=freeSpot(c.x,c.z,1,6);if(s){x=s[0];z=s[1]}}
   me.x=x;me.z=z;me.y=0;me.vy=0;c.vf*=.3;yaw=c.a+freeYaw;if(byOther){removeVeh(c)}}
@@ -1288,7 +1323,7 @@ function updMe(dt,t){if(!me)return;atkT-=dt;me.hitCD=(me.hitCD||0)-dt;me.swing=M
   if(dead){deadT-=dt;$('bigt').textContent='Back in '+Math.ceil(Math.max(0,deadT))+'…';poseHuman(me.h,dt,{dead:true});if(deadT<=0)respawn();return}
   me.hp=Math.min(HPMAX,me.hp+dt*6);
   heatQuiet+=dt;if(heat>0&&heatQuiet>30){heat=Math.max(0,heat-dt*.25);const w=wantedFor(Math.ceil(heat));if(w<wanted){wanted=w;if(w===0)feed('The police lost you','#7dffb0')}}
-  const fwdIn=clamp((K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)+TI.y,-1,1),sideIn=clamp((K.KeyD?1:0)-(K.KeyA?1:0)+TI.x,-1,1);aimAssist(dt);
+  const fwdIn=clamp((K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)+TI.y,-1,1),sideIn=clamp((K.KeyD?1:0)-(K.KeyA?1:0)+TI.x+(me.veh?TILT.x:0),-1,1);aimAssist(dt);
   if(K.ArrowLeft)yaw-=dt*2.2;if(K.ArrowRight)yaw+=dt*2.2;
   if(firing&&atkT<=0){const W=WEP[me.w];if(W.gun&&(W.auto||!fireDone)){shoot();fireDone=true}else if(!W.gun&&!fireDone){melee(false);fireDone=true}}
   const c=me.veh;
@@ -1403,6 +1438,46 @@ function aimAssist(dt){if(!TOUCH||!me||me.veh||dead||!firing)return;const W=WEP[
   const test=(x,y,z)=>{const dx=x-me.x,dz=z-me.z,d=hyp(dx,dz);if(d>range||d<.3)return;const df=angDiff(yaw,Math.atan2(dz,dx));if(Math.abs(df)>cone)return;if(W.gun&&segBlocked&&segBlocked(me.x,me.z,x,z))return;const s=Math.abs(df)+d*.006;if(s<bs){bs=s;best=[x,y,z,df];bd=d}};
   for(const n of npcs)if(!n.dead)test(n.x,0,n.z);for(const[,r]of remotes)if(!r.dead)test(r.x,r.y||0,r.z);
   if(!best)return;const k=Math.min(1,dt*(W.gun?7:16));yaw+=best[3]*k;if(W.gun){const want=Math.atan2(best[1]+1.25-(me.y+1.62),bd);pitch+=(want-pitch)*k}}
+// ---------- phone tilt: off unless the player turns it on ----------
+// Look: turning the phone turns the view (gyroscope rates). Look + steer: on foot the same, in a vehicle the phone is a steering wheel.
+const TILT={x:0,on:false,asked:false,perm:'',rr:null,rrT:0,g:null,gT:0,base:0,baseOk:false,got:false,msg:''};
+function scrAng(){const o=screen.orientation;const a=o&&typeof o.angle==='number'?o.angle:(typeof window.orientation==='number'?window.orientation:0);return a*Math.PI/180}
+function onMotion(e){const now=performance.now(),r=e.rotationRate,g=e.accelerationIncludingGravity;
+  if(r&&(r.beta!=null||r.gamma!=null)){TILT.rr=[r.alpha||0,r.beta||0,r.gamma||0];TILT.rrT=now;TILT.got=true}
+  if(g&&g.x!=null&&g.y!=null){TILT.g=[g.x,g.y,g.z||0];TILT.gT=now;TILT.got=true}}
+function tiltListen(){if(TILT.on)return;TILT.on=true;TILT.perm='granted';addEventListener('devicemotion',onMotion);tiltRecenter();
+  setTimeout(()=>{if(!TILT.got){TILT.msg='nodata';tiltStat()}},1800);tiltStat()}
+// iPhone asks the player first, and only allows the question from a tap
+function tiltStart(){if(TILT.on)return;if(typeof DeviceMotionEvent==='undefined'){TILT.msg='nosensor';tiltStat();return}
+  const ask=DeviceMotionEvent.requestPermission;if(typeof ask!=='function'){tiltListen();return}
+  if(TILT.asked)return;TILT.asked=true;
+  try{ask.call(DeviceMotionEvent).then(r=>{if(r==='granted')tiltListen();else{TILT.perm='denied';TILT.asked=false;tiltStat()}}).catch(()=>{TILT.perm='denied';TILT.asked=false;tiltStat()})}catch(e){TILT.perm='denied';TILT.asked=false;tiltStat()}}
+function tiltSet(v){S.tilt=v;TILT.msg='';if(v!=='off')tiltStart();tiltRecenter();tiltStat()}
+function tiltRecenter(){TILT.baseOk=false;TILT.x=0}
+function tiltStat(){let t;
+  if(S.tilt==='off')t='Off. Turn it on to look around by moving your phone.';
+  else if(TILT.perm==='denied')t='Motion access was not allowed. On iPhone, close this tab, open the game again and tap Look, then choose Allow.';
+  else if(TILT.msg==='nosensor')t='This browser has no motion sensor for the game.';
+  else if(TILT.msg==='nodata')t='No motion data is reaching the game. Some browsers and in-app views block it; the GitHub link in Safari or Chrome should work.';
+  else if(!TILT.on)t='Tap Look or Look + steer to turn it on.';
+  else t=S.tilt==='look'?'On. Turn your phone to look around, on foot and in vehicles.':'On. Turn your phone to look around on foot. In a vehicle, tilt it left and right like a steering wheel.';
+  for(const id of['tstatA','tstatB'])if($(id))$(id).textContent=t}
+function initTilt(){for(const sfx of['A','B']){const sl=$('tsens'+sfx),rc=$('trec'+sfx);if(!sl)continue;sl.value=S.tsens;
+    sl.oninput=e=>{S.tsens=clamp(+e.target.value,.4,2);for(const o of['tsensA','tsensB'])if($(o)!==e.target)$(o).value=S.tsens;save()};
+    rc.onclick=()=>{tiltRecenter();if(S.tilt!=='off')tiltStart();for(const id of['tstatA','tstatB'])if($(id))$(id).textContent='Recentered. Hold the phone the way you like to play.'}}
+  // a saved setting turns back on with the player's first tap (iPhone needs the tap to ask again)
+  if(S.tilt!=='off'){const first=()=>{removeEventListener('click',first,true);removeEventListener('touchend',first,true);tiltStart()};
+    addEventListener('click',first,true);addEventListener('touchend',first,true)}
+  tiltStat()}
+const tiltDead=(v,d)=>Math.sign(v)*Math.max(0,Math.abs(v)-d);
+function tiltUpd(dt){TILT.x=0;if(S.tilt==='off'||!TILT.on||!playing||!me||dead||$('menu').style.display==='flex')return;
+  const now=performance.now(),a=scrAng(),ca=Math.cos(a),sa=Math.sin(a),k=S.tsens||1,c=me.veh;
+  if(c&&S.tilt==='steer'){if(!TILT.g||now-TILT.gT>300)return;const gx=TILT.g[0],gy=TILT.g[1],gR=gx*ca-gy*sa,gU=gx*sa+gy*ca;if(hyp(gR,gU)<2.5)return;
+    const roll=Math.atan2(gR,gU);if(!TILT.baseOk){TILT.base=roll;TILT.baseOk=true;return}
+    const d=Math.atan2(Math.sin(roll-TILT.base),Math.cos(roll-TILT.base));TILT.x=clamp(-tiltDead(d,.04)/(.5/k),-1,1);return}
+  if(!TILT.rr||now-TILT.rrT>150)return;const b=TILT.rr[1],gm=TILT.rr[2];
+  const pr=tiltDead(b*ca-gm*sa,1.5)*Math.PI/180*dt*k*1.15,yr=tiltDead(b*sa+gm*ca,1.5)*Math.PI/180*dt*k*1.15;
+  if(c){freeYaw-=yr;freePitch=clamp(freePitch+pr,-.6,.5);if(Math.abs(yr)+Math.abs(pr)>.003)freeT=1.6}else{yaw-=yr;pitch=clamp(pitch+pr,-1.3,1.2)}}
 
 // ---------- multiplayer ----------
 let room=null,myPeer=null,lastPres=0;
@@ -1706,13 +1781,14 @@ const COLORS=['#ff2e7e','#2ee6ff','#ffd23d','#3dff9a','#a45cff','#ff8a3d','#ffff
 function seg(id,opts,cur,fn){const box=$(id);box.textContent='';for(const[v,l]of opts){const b=document.createElement('button');b.textContent=l;if(v===cur)b.className='on';b.onclick=()=>{fn(v);save();segs()};box.appendChild(b)}}
 function segs(){const ql=Object.entries(Q).map(([k,v])=>[k,v.label]);seg('qs',ql,S.q,v=>{S.q=v;applyQuality()});seg('qm',ql,S.q,v=>{S.q=v;applyQuality()});
   const dn=[[false,'Night'],[true,'Day']];seg('dn',dn,S.day,v=>{S.day=v;applyTime()});seg('dm',dn,S.day,v=>{S.day=v;applyTime()});seg('rm',[[true,'On'],[false,'Off']],S.rain,v=>{S.rain=v;applyQuality()});seg('sm',[[true,'On'],[false,'Off']],S.snd,v=>{S.snd=v});
+  const tl=[['off','Off'],['look','Look'],['steer','Look + steer']];seg('tiltA',tl,S.tilt,tiltSet);seg('tiltB',tl,S.tilt,tiltSet);
   const sw=$('sw');sw.textContent='';for(const c of COLORS){const b=document.createElement('button');b.style.background=c;b.style.color=c;b.setAttribute('aria-label','Color '+c);if(c===S.color)b.className='on';b.onclick=()=>{S.color=c;save();segs()};sw.appendChild(b)}}
 // menu tabs: each panel shows one section at a time
 if(document.querySelectorAll)for(const nav of document.querySelectorAll('.mnav'))nav.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-p]');if(!b)return;const root=nav.closest('.panel');
   for(const x of nav.children)x.classList.toggle('on',x===b);for(const p of root.querySelectorAll('.pan'))p.classList.toggle('on',p.dataset.p===b.dataset.p)});
 $('nm').addEventListener('keydown',e=>{if(e.key==='Enter'&&!playing)$('go').click()});
 $('sens').value=S.sens;$('bri').value=S.bri;$('sens').oninput=e=>{S.sens=+e.target.value;save()};$('bri').oninput=e=>{S.bri=+e.target.value;renderer.toneMappingExposure=S.bri;save()};
-$('vtest').onclick=testVoice;$('ttsb').onclick=()=>{S.tts=!S.tts;save();voiceStat();if(S.tts){audioInit();const h=me?me.h:{g:null,voice:1};h.yellT=0;yell(h,'greet')}};voiceStat();$('resume').onclick=()=>{$('menu').style.display='none';if(!TOUCH)lockMouse()};$('vol').value=S.vol;$('vol').oninput=e=>{S.vol=+e.target.value;if(S.vol>0&&!S.snd){S.snd=true;segs()}save()};
+$('vtest').onclick=testVoice;$('ttsb').onclick=()=>{S.tts=!S.tts;save();voiceStat();if(S.tts){audioInit();const h=me?me.h:{g:null,voice:1};h.yellT=0;yell(h,'greet')}};voiceStat();$('resume').onclick=()=>{$('menu').style.display='none';tiltRecenter();if(!TOUCH)lockMouse()};$('vol').value=S.vol;$('vol').oninput=e=>{S.vol=+e.target.value;if(S.vol>0&&!S.snd){S.snd=true;segs()}save()};
 $('go').onclick=()=>{audioInit();S.name=safeName($('nm').value.trim()||'Asif');save();me=newMe();equip('fists');yaw=0;camInit=false;
   for(let i=0;i<4;i++){const s=freeSpot(me.x,me.z,4,14,true);if(s)spawnPickup(pick(['stick','bat','pistol','cash']),s[0],s[1])}
   $('start').hidden=true;$('start').style.display='none';$('ui').style.display='block';playing=true;if(!TOUCH)lockMouse();else{$('tui').style.display='block';if(canFull()&&!document.fullscreenElement)goFull()}for(let i=0;i<4;i++)maintain();
@@ -1727,7 +1803,7 @@ function frame(now){requestAnimationFrame(frame);let dt=clamp((now-last)/1000,0,
     updNpcs(dt,t);updDogs(dt);updCamera(dt);sendPresence(now)}
   else{const fv=pfov(70);if(Math.abs(camera.fov-fv)>.1){camera.fov=fv;camera.updateProjectionMatrix()}const a=t*.05;camera.position.set(WORLD/2+Math.cos(a)*150,48+Math.sin(t*.2)*6,WORLD/2+Math.sin(a)*150);camera.lookAt(WORLD/2,6,WORLD/2);viewYaw=Math.atan2(WORLD/2-camera.position.z,WORLD/2-camera.position.x);
     if(vehs.length<30){const s=spawnTraffic(WORLD/2,WORLD/2,0,200)}for(const c of vehs)if(c.ai)aiDrive(c,dt);for(const c of vehs)place(c)}
-  updRemotes(dt,t);updVehVis(dt,t);updParts(dt);updTracers(dt);updFts(dt);updBubs(dt);updAudio(t,dt);touchUpd(dt);
+  updRemotes(dt,t);updVehVis(dt,t);updParts(dt);updTracers(dt);updFts(dt);updBubs(dt);updAudio(t,dt);touchUpd(dt);tiltUpd(dt);
   muzzleL.intensity=Math.max(0,muzzleL.intensity-dt*400);
   lampT2-=dt;if(lampT2<=0){lampT2=.25;if(!S.day)updLamps()}
   rainU.uT.value=t;rainU.uCam.value.copy(camera.position);
@@ -1739,7 +1815,7 @@ function frame(now){requestAnimationFrame(frame);let dt=clamp((now-last)/1000,0,
 let started=false;
 async function boot(){if(started)return;started=true;
   try{buildSignMats();buildBoardMats();makeBusTex();buildIcons();buildCity();buildStreetSigns();buildMap()}catch(e){$('load').textContent='Something went wrong building the city: '+e.message;throw e}
-  initTouch();segs();$('nm').value=S.name;applyQuality();applyTime();$('load').style.display='none';$('start').hidden=false;$('start').style.display='flex';
+  initTouch();initTilt();segs();$('nm').value=S.name;applyQuality();applyTime();$('load').style.display='none';$('start').hidden=false;$('start').style.display='flex';
   addEventListener('resize',resize);requestAnimationFrame(frame);netInit()}
 const fontsReady=Promise.all(['700 40px "Hind Siliguri"','40px Bungee','700 40px Rajdhani'].map(f=>document.fonts&&document.fonts.load?document.fonts.load(f,'বনানী Aa').catch(()=>{}):null));
 Promise.race([fontsReady,new Promise(r=>setTimeout(r,2500))]).then(boot);
