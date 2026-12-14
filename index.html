@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Thief Asif"><meta name="application-name" content="Grand Thief Asif"><meta name="theme-color" content="#1a0b2e">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<script>if(navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches)document.documentElement.classList.add('app')</script>
+<style>.app .ftip{display:none!important}</style>
 <meta http-equiv="Cache-Control" content="no-cache"><script>if(/\/grand-thief-asif$/i.test(location.pathname))location.replace(location.pathname+'/'+location.search+location.hash)</script><title>Grand Thief Asif</title>
 <meta name="description" content="A 3D neon city action game set on the streets of Banani, Dhaka. Open the link, type your name, and play with friends. No account needed.">
 <meta property="og:title" content="Grand Thief Asif"><meta property="og:type" content="website"><meta property="og:url" content="https://niaz-asif.github.io/grand-thief-asif/">
@@ -302,7 +306,7 @@ body.touch .tkeys{font-size:13px;margin-top:12px;gap:3px 10px}
       <label>Graphics</label>
       <div class="seg" id="qs"></div>
       <button class="full" id="tfull">Play full screen</button>
-      <div class="ftip" id="ftip">On iPhone, Safari can't hide its bars for a page. Tap the page menu in Safari's address bar and choose Hide Toolbar.</div>
+      <div class="ftip" id="ftip">On iPhone, play full screen as an app: tap Share in Safari, then Add to Home Screen, and open Grand Thief Asif from your Home Screen.</div>
     </section>
     <section class="pan" data-p="keys">
     <div class="keys">
@@ -330,10 +334,14 @@ body.touch .tkeys{font-size:13px;margin-top:12px;gap:3px 10px}
     <div class="tiltbox">
       <label>Gyro aiming</label>
       <div class="seg" id="tiltB"></div>
-      <label for="tsensB">Gyro sensitivity, no scope</label>
-      <input type="range" id="tsensB" min="0.4" max="3" step="0.05">
-      <label for="tadsB">Gyro sensitivity, scoped</label>
+      <label for="tsensB">Gyro sensitivity</label>
+      <input type="range" id="tsensB" min="0.2" max="3" step="0.05">
+      <label for="tadsB">Gyro sensitivity while aiming</label>
       <input type="range" id="tadsB" min="0.2" max="3" step="0.05">
+      <label for="tghB">Left and right speed</label>
+      <input type="range" id="tghB" min="0.3" max="2" step="0.05">
+      <label for="tgvB">Up and down speed</label>
+      <input type="range" id="tgvB" min="0.3" max="2" step="0.05">
       <label>Invert up and down</label>
       <div class="seg" id="tinvB"></div>
       <label>Scope button</label>
@@ -348,10 +356,10 @@ body.touch .tkeys{font-size:13px;margin-top:12px;gap:3px 10px}
   </div>
 </div>
 <script>window.__eng={err:[]};addEventListener('error',function(e){if(e&&e.filename&&/three-bundle/.test(e.filename))__eng.err.push(String(e.message||'error').slice(0,120))},true);</script>
-<script src="three-bundle.js?v=202612140129" onload="__eng.got=1" onerror="__eng.err.push('three-bundle.js did not download')"></script>
+<script src="three-bundle.js?v=202612140201" onload="__eng.got=1" onerror="__eng.err.push('three-bundle.js did not download')"></script>
 <script>if(!window.THREE)document.write('<script src="three-bundle.js?retry='+Date.now()+'" onerror="__eng.err.push(\'the second try did not download\')"><\/script>');</script>
 <script>if(!window.THREE)document.write('<script src="https://cdn.jsdelivr.net/gh/niaz-asif/grand-thief-asif@main/three-bundle.js" crossorigin="anonymous" onerror="__eng.err.push(\'the backup copy did not download\')"><\/script>');</script>
-<script src="p2p.js?v=202612140129"></script>
+<script src="p2p.js?v=202612140201"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -368,8 +376,8 @@ const HPMAX=1000,DMGK=4; // players have 1000 health; damage numbers are scaled 
 const Q={low:{pr:1,bloom:false,shadow:0,lights:2,rain:1200,label:'Low'},high:{pr:1.5,bloom:true,shadow:1024,lights:5,rain:3000,label:'High'},ultra:{pr:2,bloom:true,shadow:2048,lights:8,rain:5000,label:'Ultra'}};
 let saved={};try{saved=JSON.parse(localStorage.getItem('thief-asif-3d')||'{}')||{}}catch(e){}
 const MOBILE=(('ontouchstart' in window)||navigator.maxTouchPoints>0)&&matchMedia('(pointer: coarse)').matches;
-const S={q:Q[saved.q]?saved.q:(MOBILE?'low':'high'),vol:saved.vol!=null?clamp(+saved.vol,0,1):.55,sens:+saved.sens||1,bri:+saved.bri||1.15,snd:saved.snd!==false,rain:saved.rain!==false,day:saved.day===true,tts:saved.tts===true,tilt:saved.tilt==='scope'||saved.tilt==='always'?saved.tilt:saved.tilt==='look'||saved.tilt==='steer'?'always':'off',tstr:saved.tstr===true||saved.tilt==='steer',tinv:saved.tinv===true,adsm:saved.adsm==='hold'?'hold':'tap',tads:saved.tads?clamp(+saved.tads,.2,3):1,tsens:saved.tsens?clamp(+saved.tsens,.4,3):1,fp:false,name:typeof saved.name==='string'?saved.name:'Asif',color:/^#[0-9a-f]{6}$/i.test(saved.color)?saved.color:'#ff2e7e'};
-function save(){try{localStorage.setItem('thief-asif-3d',JSON.stringify({q:S.q,vol:S.vol,sens:S.sens,bri:S.bri,snd:S.snd,rain:S.rain,day:S.day,tts:S.tts,tilt:S.tilt,tsens:S.tsens,tstr:S.tstr,tinv:S.tinv,adsm:S.adsm,tads:S.tads,name:S.name,color:S.color}))}catch(e){}}
+const S={q:Q[saved.q]?saved.q:(MOBILE?'low':'high'),vol:saved.vol!=null?clamp(+saved.vol,0,1):.55,sens:+saved.sens||1,bri:+saved.bri||1.15,snd:saved.snd!==false,rain:saved.rain!==false,day:saved.day===true,tts:saved.tts===true,tilt:saved.tilt==='scope'||saved.tilt==='always'?saved.tilt:saved.tilt==='look'||saved.tilt==='steer'?'always':'off',tstr:saved.tstr===true||saved.tilt==='steer',tinv:saved.tinv===true,adsm:saved.adsm==='hold'?'hold':'tap',tads:saved.tads?clamp(+saved.tads,.2,3):1,tsens:saved.tsens?clamp(+saved.tsens,.2,3):1,tgh:saved.tgh?clamp(+saved.tgh,.3,2):1,tgv:saved.tgv?clamp(+saved.tgv,.3,2):1,fp:false,name:typeof saved.name==='string'?saved.name:'Asif',color:/^#[0-9a-f]{6}$/i.test(saved.color)?saved.color:'#ff2e7e'};
+function save(){try{localStorage.setItem('thief-asif-3d',JSON.stringify({q:S.q,vol:S.vol,sens:S.sens,bri:S.bri,snd:S.snd,rain:S.rain,day:S.day,tts:S.tts,tilt:S.tilt,tsens:S.tsens,tstr:S.tstr,tinv:S.tinv,adsm:S.adsm,tads:S.tads,tgh:S.tgh,tgv:S.tgv,name:S.name,color:S.color}))}catch(e){}}
 
 // ---------- renderer ----------
 const canvas=$('c');let renderer;
@@ -1288,7 +1296,7 @@ function updMe(dt,t){if(!me)return;atkT-=dt;me.hitCD=(me.hitCD||0)-dt;me.swing=M
     for(const v of vehs){if(hyp(v.x-me.x,v.z-me.z)>v.d.L)continue;vehCircles(v,_circ);for(const[x,z,r]of _circ){const dx=me.x-x,dz=me.z-z,d=hyp(dx,dz);if(d<r+.42&&d>.001){const sp2=Math.abs(v.vf);if(sp2>6&&!v.mine&&(me.hitCD||0)<=0){me.hitCD=.9;hurtMe(Math.min(45,sp2*1.3));me.vy=4;burst(me.x,1,me.z,'#ffd23d',10,5);v.vf*=.5;if(v.cop)addHeat(0)}const p=(r+.42-d);if(!hitsSolid(me.x+dx/d*p,me.z+dz/d*p,.42)){me.x+=dx/d*p;me.z+=dz/d*p}}}}
     for(const[id,r]of remotes){if(r.dead||!r.vt||!VT[r.vt])continue;const sp2=r.spd||0;if(sp2>7&&hyp(r.x-me.x,r.z-me.z)<VT[r.vt].L/2+.4){}}
     if((K.Space||TI.jumpQ)&&me.y<=0){me.vy=5.6;sfx('jump',.25)}TI.jumpQ=false;me.vy-=16*dt;me.y=Math.max(0,me.y+me.vy*dt);if(me.y===0)me.vy=Math.max(0,me.vy);
-    const gun=WEP[me.w].gun,face=(aiming||(gun&&atkT>-1.2)||ml===0)?yaw:Math.atan2(mz,mx);me.a+=angDiff(me.a,face)*Math.min(1,dt*(ml>0?12:8));me.mv=ml>0?sp*mk:0;
+    const gun=WEP[me.w].gun,face=(aiming||(gun&&atkT>-1.2)||ml===0)?yaw:Math.atan2(mz,mx);me.a+=angDiff(me.a,face)*Math.min(1,dt*(aiming?24:ml>0?12:8));me.mv=ml>0?sp*mk:0;
     me.h.g.position.set(me.x,me.y,me.z);me.h.g.rotation.y=HP-me.a;me.h.g.visible=true;poseHuman(me.h,dt,{mv:me.mv,aim:gun&&(aiming||atkT>-1),swing:me.swing,pitch:pitch,y:0});}
   // tip
   let tip='';if(!c){const rv=nearRemoteVeh(me.x,me.z);if(rv)tip='E: jack '+rv[1].n+"'s "+VNAME[rv[1].vt];else{const v=nearVehicle(me.x,me.z,2.2);if(v)tip='E: '+(v.driver?(v.d.open?'snatch the ':'hijack the '):'take the ')+VNAME[v.type]}}
@@ -1369,7 +1377,7 @@ function initTouch(){
     const off=()=>{el.classList.remove('down');last=null;if(up)up()};el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('contextmenu',e=>e.preventDefault())};
   btn('tatk',()=>{if(!me||dead)return;firing=true;fireDone=false},()=>{firing=false},true);
   btn('tjump',()=>{if(me&&me.veh)TI.brake=true;else TI.jumpQ=true},()=>{TI.brake=false});
-  btn('taim',()=>{if(!me||dead||me.veh||!WEP[me.w].gun)return;aiming=S.adsm==='hold'?true:!aiming;TILT.last=null},()=>{if(S.adsm==='hold')aiming=false});
+  btn('taim',()=>{if(!me||dead||me.veh||!WEP[me.w].gun)return;aiming=S.adsm==='hold'?true:!aiming},()=>{if(S.adsm==='hold')aiming=false});
   btn('tuse',()=>useE());btn('twep',()=>{if(me&&!dead)cycleWep(1)});btn('thorn',()=>playerHorn());
   btn('tmenu',()=>{const m=$('menu');m.style.display=m.style.display==='flex'?'none':'flex';firing=false;TI.brake=false});
   $('rot').onclick=()=>{$('rot').classList.add('gone')}}
@@ -1385,74 +1393,122 @@ function touchUpd(dt){if(!TOUCH||!playing||!me)return;touchIdle+=dt;$('tbtns').c
 function aimAssist(dt){if(!TOUCH||!me||me.veh||dead||!firing)return;const W=WEP[me.w],range=W.gun?60:(W.range||2)+.4,cone=W.gun?.28:.9;let best=null,bs=1e9,bd=0;
   const test=(x,y,z)=>{const dx=x-me.x,dz=z-me.z,d=hyp(dx,dz);if(d>range||d<.3)return;const df=angDiff(yaw,Math.atan2(dz,dx));if(Math.abs(df)>cone)return;if(W.gun&&segBlocked&&segBlocked(me.x,me.z,x,z))return;const s=Math.abs(df)+d*.006;if(s<bs){bs=s;best=[x,y,z,df];bd=d}};
   for(const n of npcs)if(!n.dead)test(n.x,0,n.z);for(const[,r]of remotes)if(!r.dead)test(r.x,r.y||0,r.z);
-  if(!best)return;const k=Math.min(1,dt*(W.gun?7:16));yaw+=best[3]*k;if(W.gun){const want=Math.atan2(best[1]+1.25-(me.y+1.62),bd);pitch+=(want-pitch)*k}}
+  if(!best)return;const k=Math.min(1,dt*(W.gun?7:16))*(TILT.active>0?.3:1);yaw+=best[3]*k;if(W.gun){const want=Math.atan2(best[1]+1.25-(me.y+1.62),bd);pitch+=(want-pitch)*k}}
 // ---------- gyro aiming: off unless the player turns it on ----------
-// The phone's own fused orientation (gyroscope) gives where the back of the phone points. Each frame the change in that
-// direction turns the view, so turning the phone 20 degrees turns the view 20 degrees (times the sensitivity), in any screen orientation.
-// "Aim + steer": in a vehicle, rolling the phone like a steering wheel steers instead.
-const TILT={x:0,on:false,asked:false,perm:'',o:null,oT:0,rr:null,rrT:0,g:null,gT:0,base:0,baseOk:false,got:false,msg:'',last:null,lastA:null,pY:0,pP:0};
+// Raw gyroscope speed (devicemotion rotationRate) moves the view, as phone shooters do. Every sensor sample is used once,
+// timed by its own timestamp, so the result does not depend on the frame rate or on how often the sensor fires.
+// iPhone Safari and Android Chrome name the gyro axes differently; one shared path handles both (gyroSample), and the
+// game checks the axes against the phone's own orientation while you play (gyroCal), so a browser that differs still works.
+// Turning the phone left or right, or rolling it like a wheel, turns the view; tilting it toward or away from you looks up or down.
+const TILT={x:0,on:false,asked:false,perm:'',o:null,oT:0,g:null,gT:0,base:0,baseOk:false,got:false,msg:'',
+  look:false,ang:0,rLast:0,map:null,mapOk:false,bias:[0,0,0],still:0,sm:[0,0],pY:0,pP:0,acc:[0,0,0],accT:0,cal:null,tries:0,up:null,upT:0,oqT:0,active:0};
+const ROLLW=.8;
+// iPhone: alpha, beta and gamma are the x, y and z axes. Android Chrome (the standard): beta is x, gamma is y, alpha is z.
+const APPLE=/iP(hone|ad|od)/.test(navigator.userAgent||'')||(/Macintosh/.test(navigator.userAgent||'')&&navigator.maxTouchPoints>1);
+const gyroDefMap=()=>APPLE?{i:[0,1,2],s:[1,1,1],u:Math.PI/180}:{i:[1,2,0],s:[1,1,1],u:Math.PI/180};
 function scrAng(){const o=screen.orientation;let a=o&&typeof o.angle==='number'?o.angle:(typeof window.orientation==='number'?window.orientation:0);if(a<0)a+=360;return a*Math.PI/180}
-function onOrient(e){if(e.alpha==null&&e.beta==null&&e.gamma==null)return;TILT.o=[e.alpha||0,e.beta||0,e.gamma||0];TILT.oT=performance.now();TILT.got=true}
+const _gq=new T.Quaternion(),_ge=new T.Euler(),_gq1=new T.Quaternion(-Math.SQRT1_2,0,0,Math.SQRT1_2),_gq0=new T.Quaternion(),_gz=new T.Vector3(0,0,1),_gf=new T.Vector3(),_gr=new T.Vector3(),
+  _oq=new T.Quaternion(),_oqp=new T.Quaternion(),_oc=new T.Quaternion(),_dq=new T.Quaternion(),_ov=new T.Vector3();
+function onOrient(e){if(e.alpha==null&&e.beta==null&&e.gamma==null)return;const now=performance.now(),D=Math.PI/180;TILT.o=[e.alpha||0,e.beta||0,e.gamma||0];TILT.oT=now;TILT.got=true;
+  _ge.set((e.beta||0)*D,(e.alpha||0)*D,-(e.gamma||0)*D,'YXZ');_oq.setFromEuler(_ge).multiply(_gq1);
+  _ov.set(0,1,0).applyQuaternion(_oc.copy(_oq).invert());TILT.up=[_ov.x,_ov.y,_ov.z];TILT.upT=now;
+  gyroCal(now);_oqp.copy(_oq);TILT.oqT=now}
 function onMotion(e){const now=performance.now(),r=e.rotationRate,g=e.accelerationIncludingGravity;
-  if(r&&(r.beta!=null||r.gamma!=null)){TILT.rr=[r.alpha||0,r.beta||0,r.gamma||0];TILT.rrT=now;TILT.got=true}
-  if(g&&g.x!=null&&g.y!=null){TILT.g=[g.x,g.y,g.z||0];TILT.gT=now;TILT.got=true}}
-const _gq=new T.Quaternion(),_ge=new T.Euler(),_gq1=new T.Quaternion(-Math.SQRT1_2,0,0,Math.SQRT1_2),_gq0=new T.Quaternion(),_gz=new T.Vector3(0,0,1),_gf=new T.Vector3(),_gr=new T.Vector3();
-// heading, pitch and roll of a camera looking out of the back of the phone, with the screen's current rotation taken out
+  if(g&&g.x!=null&&g.y!=null){TILT.g=[g.x,g.y,g.z||0];TILT.gT=now;TILT.got=true}
+  if(!r||(r.alpha==null&&r.beta==null&&r.gamma==null))return;TILT.got=true;
+  const ts=typeof e.timeStamp==='number'&&e.timeStamp>0?e.timeStamp:now;let dt=TILT.rLast?(ts-TILT.rLast)/1000:0;TILT.rLast=ts;
+  if(!(dt>.001&&dt<.1)){let iv=+e.interval||16;if(iv<1)iv*=1000;dt=clamp(iv/1000,.004,.05)}
+  const raw=[+r.alpha||0,+r.beta||0,+r.gamma||0];for(let i=0;i<3;i++)TILT.acc[i]+=raw[i]*dt;TILT.accT+=dt;
+  gyroSample(raw,dt)}
+// one gyro sample: phone axes -> screen axes -> turn / look up-down, then filtered and added up until the next frame
+function gyroSample(raw,dt){const m=TILT.map||gyroDefMap(),w=[0,0,0];for(let j=0;j<3;j++)w[j]=m.s[j]*raw[m.i[j]]*m.u;
+  // a gyro that reads slightly off zero while the phone is still: learn that offset slowly, only while really still
+  const s0=Math.hypot(w[0]-TILT.bias[0],w[1]-TILT.bias[1],w[2]-TILT.bias[2]);
+  if(s0<.012){TILT.still+=dt;if(TILT.still>.8){const k=Math.min(1,dt*.3);for(let j=0;j<3;j++)TILT.bias[j]=clamp(TILT.bias[j]+(w[j]-TILT.bias[j])*k,-.02,.02)}}else TILT.still=0;
+  for(let j=0;j<3;j++)w[j]-=TILT.bias[j];
+  if(!TILT.look){TILT.sm[0]=TILT.sm[1]=0;return}
+  const ca=Math.cos(TILT.ang),sa=Math.sin(TILT.ang),sx=w[0]*ca-w[1]*sa,sy=w[0]*sa+w[1]*ca,sz=w[2];
+  // which way is up, seen from the screen; without it, the screen's own up
+  let ux=0,uy=1,uz=0;const u=TILT.up;if(u&&performance.now()-TILT.upT<600){ux=u[0]*ca-u[1]*sa;uy=u[0]*sa+u[1]*ca;uz=u[2]}
+  const turn=sx*ux+sy*uy+sz*uz;
+  const px=1-ux*ux,py=-ux*uy,pz=-ux*uz,pl=Math.hypot(px,py,pz)||1,pr=(sx*px+sy*py+sz*pz)/pl;
+  const rx=-uz*ux,ry=-uz*uy,rz=1-uz*uz,rl=Math.hypot(rx,ry,rz),roll=rl>.05?(sx*rx+sy*ry+sz*rz)/rl*Math.min(1,rl*2):0;
+  let vy=-(turn+ROLLW*roll),vp=pr;
+  // hand tremor: a soft threshold that fades the smallest speeds instead of cutting them off
+  const sp=Math.hypot(vy,vp),TH=.006;if(sp<TH){vy*=sp/TH;vp*=sp/TH}
+  // fine, slow moves are averaged over about 40 ms; quick moves pass straight through with no delay and no acceleration
+  const wd=clamp((sp-.02)/.05,0,1),f=1-Math.exp(-dt/.04);
+  TILT.sm[0]+=(vy*(1-wd)-TILT.sm[0])*f;TILT.sm[1]+=(vp*(1-wd)-TILT.sm[1])*f;
+  TILT.pY+=(vy*wd+TILT.sm[0])*dt;TILT.pP+=(vp*wd+TILT.sm[1])*dt}
+// checks the gyro's axes, signs and units against the phone's own orientation, once enough movement has been seen
+function gyroCal(now){const dt=(now-TILT.oqT)/1000,A=TILT.acc,aT=TILT.accT;TILT.acc=[0,0,0];TILT.accT=0;
+  // only pairs where both kinds of data cover the same short stretch of time
+  if(TILT.mapOk||TILT.tries>6||!TILT.oqT||dt>.3||!(aT>0&&aT<.15))return;
+  _dq.copy(_oqp).invert().multiply(_oq);if(_dq.w<0){_dq.x=-_dq.x;_dq.y=-_dq.y;_dq.z=-_dq.z;_dq.w=-_dq.w}
+  const sn=Math.sqrt(Math.max(0,1-_dq.w*_dq.w)),an=2*Math.acos(clamp(_dq.w,-1,1)),f=sn>1e-6?an/sn:2,rv=[_dq.x*f,_dq.y*f,_dq.z*f];
+  const rm=Math.hypot(rv[0],rv[1],rv[2]);if(rm<.003||rm>.5)return;
+  const c=TILT.cal||(TILT.cal={C:new Float64Array(9),P:[0,0,0],Q:[0,0,0],n:0});c.n++;
+  for(let i=0;i<3;i++){c.P[i]+=A[i]*A[i];for(let j=0;j<3;j++)c.C[i*3+j]+=A[i]*rv[j]}for(let j=0;j<3;j++)c.Q[j]+=rv[j]*rv[j];
+  if(c.n<90||c.Q[0]<.0015||c.Q[1]<.0015)return;
+  const pick=[-1,-1,-1],sg=[1,1,1];let us=0,un=0;
+  for(const j of[0,1]){let bi=-1,bc=0;for(let i=0;i<3;i++){if(pick.includes(i))continue;const r=c.C[i*3+j]/Math.sqrt(c.P[i]*c.Q[j]+1e-12);if(Math.abs(r)>Math.abs(bc)){bc=r;bi=i}}
+    if(bi<0||Math.abs(bc)<.8){TILT.cal=null;TILT.tries++;return}pick[j]=bi;sg[j]=Math.sign(bc);us+=Math.abs(c.C[bi*3+j]);un+=c.P[bi]}
+  pick[2]=[0,1,2].find(i=>!pick.includes(i));
+  // a gyro is right-handed, so the third axis follows from the first two
+  const par=(pick[0]>pick[1])+(pick[0]>pick[2])+(pick[1]>pick[2]);sg[2]=(par%2?-1:1)*sg[0]*sg[1];
+  let u=us/un;if(Math.abs(Math.log(u/(Math.PI/180)))<.5)u=Math.PI/180;else if(Math.abs(Math.log(u))<.5)u=1;
+  TILT.map={i:pick,s:sg,u};TILT.mapOk=true}
+// heading, pitch and roll of a camera looking out of the back of the phone, with the screen's current rotation taken out (used for steering)
 function gyroPose(a){const o=TILT.o,D=Math.PI/180;_ge.set(o[1]*D,o[0]*D,-o[2]*D,'YXZ');_gq.setFromEuler(_ge).multiply(_gq1).multiply(_gq0.setFromAxisAngle(_gz,-a));
   _gf.set(0,0,-1).applyQuaternion(_gq);_gr.set(1,0,0).applyQuaternion(_gq);return[Math.atan2(_gf.x,-_gf.z),Math.asin(clamp(_gf.y,-1,1)),Math.asin(clamp(_gr.y,-1,1)),_gf.y]}
 function tiltListen(){if(TILT.on)return;TILT.on=true;TILT.perm='granted';addEventListener('deviceorientation',onOrient);addEventListener('devicemotion',onMotion);tiltRecenter();
   setTimeout(()=>{if(!TILT.got){TILT.msg='nodata';tiltStat()}},1800);tiltStat()}
-// iPhone asks the player first, and only allows the question from a tap: both questions go out in the same tap
+// iPhone asks for motion access on a tap; both kinds of motion data are asked for in the same tap
 function tiltStart(){if(TILT.on)return;if(typeof DeviceOrientationEvent==='undefined'&&typeof DeviceMotionEvent==='undefined'){TILT.msg='nosensor';tiltStat();return}
   const askO=typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission,askM=typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission;
   if(typeof askO!=='function'&&typeof askM!=='function'){tiltListen();return}
   if(TILT.asked)return;TILT.asked=true;const fail=()=>{TILT.perm='denied';TILT.asked=false;tiltStat()};
-  try{const ps=[];if(typeof askO==='function')ps.push(askO.call(DeviceOrientationEvent));if(typeof askM==='function')ps.push(askM.call(DeviceMotionEvent).catch(()=>'denied'));
+  try{const ps=[typeof askM==='function'?DeviceMotionEvent.requestPermission():Promise.resolve('granted'),typeof askO==='function'?DeviceOrientationEvent.requestPermission():Promise.resolve('granted')];
     Promise.all(ps).then(r=>{if(r[0]==='granted')tiltListen();else fail()}).catch(fail)}catch(e){fail()}}
 const gyroWanted=()=>S.tilt!=='off'||S.tstr;
 function tiltSet(v){S.tilt=v;TILT.msg='';if(v!=='off')tiltStart();tiltRecenter();tiltStat()}
-function tiltRecenter(){TILT.baseOk=false;TILT.x=0;TILT.last=null;TILT.pY=TILT.pP=0}
+function tiltRecenter(){TILT.baseOk=false;TILT.x=0;TILT.pY=TILT.pP=0;TILT.sm[0]=TILT.sm[1]=0}
 function tiltStat(){let t;
-  if(!gyroWanted())t='Off. Turn it on to aim by turning your phone. Scope only moves the view with the phone while you aim down sights.';
-  else if(TILT.perm==='denied')t='Motion access was not allowed. On iPhone, close this tab, open the game again and tap Scope only or Always on, then choose Allow.';
+  if(!gyroWanted())t='Off. Turn it on to aim by moving your phone. Aim only uses the gyro while you aim down sights with SCOPE.';
+  else if(TILT.perm==='denied')t='Motion access was not allowed. On iPhone, close this tab, open the game again and tap Aim only or Always on, then choose Allow.';
   else if(TILT.msg==='nosensor')t='This browser has no motion sensor for the game.';
   else if(TILT.msg==='nodata')t='No motion data is reaching the game. Some browsers and in-app views block it; the GitHub link in Safari or Chrome should work.';
-  else if(!TILT.on)t='Tap Scope only or Always on to turn it on.';
-  else t=(S.tilt==='scope'?'On while scoped. Tap SCOPE with a gun, then turn your phone to fine-tune your aim; your thumb still works too.':S.tilt==='always'?'Always on. Turn your phone to aim, on foot and in vehicles; your thumb still works too.':'Gyro aiming is off.')+(S.tstr?' In a vehicle, roll the phone like a steering wheel.':'');
+  else if(!TILT.on)t='Tap Aim only or Always on to turn it on.';
+  else t=(S.tilt==='scope'?'On while aiming. Tap SCOPE with a gun, then turn, roll or tilt your phone to aim; your thumb still works too.':S.tilt==='always'?'Always on. Turn or roll your phone to look left and right, tilt it to look up and down, even while running.':'Gyro aiming is off.')+(S.tstr?' In a vehicle, roll the phone like a steering wheel.':'');
   for(const id of['tstatA','tstatB'])if($(id))$(id).textContent=t}
-function initTilt(){for(const x of['A','B']){const sl=$('tsens'+x),sa=$('tads'+x),rc=$('trec'+x);if(!sl)continue;sl.value=S.tsens;sa.value=S.tads;
-    sl.oninput=e=>{S.tsens=clamp(+e.target.value,.4,3);for(const o of['tsensA','tsensB'])if($(o)!==e.target)$(o).value=S.tsens;save()};
-    sa.oninput=e=>{S.tads=clamp(+e.target.value,.2,3);for(const o of['tadsA','tadsB'])if($(o)!==e.target)$(o).value=S.tads;save()};
+const TSL=[['tsens',.2,3],['tads',.2,3],['tgh',.3,2],['tgv',.3,2]];
+function initTilt(){for(const x of['A','B']){const rc=$('trec'+x);if(!rc)continue;
+    for(const[k,lo,hi]of TSL){const sl=$(k+x);if(!sl)continue;sl.value=S[k];sl.oninput=e=>{S[k]=clamp(+e.target.value,lo,hi);for(const y of'AB'){const o=$(k+y);if(o&&o!==e.target)o.value=S[k]}save()}}
     rc.onclick=()=>{tiltRecenter();if(gyroWanted())tiltStart();for(const id of['tstatA','tstatB'])if($(id))$(id).textContent='Recentered. Hold the phone the way you like to play.'}}
   // a saved setting turns back on with the player's first tap (iPhone needs the tap to ask again)
   if(gyroWanted()){const first=()=>{removeEventListener('click',first,true);removeEventListener('touchend',first,true);tiltStart()};
     addEventListener('click',first,true);addEventListener('touchend',first,true)}
   tiltStat()}
 const tiltDead=(v,d)=>Math.sign(v)*Math.max(0,Math.abs(v)-d);
+// gyro and thumb share the same view angles, so they simply add up
 function tiltLook(dy,dp){const c=me.veh;if(c){freeYaw+=dy;freePitch=clamp(freePitch+dp,-.6,.5);if(Math.abs(dy)+Math.abs(dp)>.002)freeT=1.6}else{yaw+=dy;pitch=clamp(pitch+dp,-1.3,1.2)}}
 let adsShown=false;
-function tiltUpd(dt){TILT.x=0;const scoped=!!(me&&!me.veh&&aiming&&WEP[me.w]&&WEP[me.w].gun&&!dead);if(scoped!==adsShown){adsShown=scoped;document.body.classList.toggle('ads',scoped)}
-  if(!gyroWanted()||!TILT.on||!playing||!me||dead||$('menu').style.display==='flex'){TILT.last=null;return}
-  const now=performance.now(),a=scrAng(),c=me.veh,steer=c&&S.tstr,look=S.tilt==='always'||(S.tilt==='scope'&&scoped),k=scoped?S.tads||1:S.tsens||1,inv=S.tinv?-1:1;
-  if(!steer&&!look){TILT.last=null;TILT.pY=TILT.pP=0;return}
-  if(TILT.o&&now-TILT.oT<400){const p=gyroPose(a);
-    if(steer){if(!TILT.baseOk){TILT.base=p[2];TILT.baseOk=true}TILT.x=clamp(-tiltDead(p[2]-TILT.base,.035)/(.45/k),-1,1);TILT.last=null;return}
-    // a new screen rotation, or the first frame: take the pose as the new start so the view never jumps
-    if(TILT.last&&TILT.lastA===a){let dh=Math.atan2(Math.sin(p[0]-TILT.last[0]),Math.cos(p[0]-TILT.last[0])),dp=p[1]-TILT.last[1];
-      if(Math.abs(p[3])>.94||Math.abs(TILT.last[3])>.94)dh=0;TILT.pY+=tiltDead(dh,.0003)*k;TILT.pP+=tiltDead(dp,.0003)*k*inv}
-    TILT.last=p;TILT.lastA=a;
-    // light smoothing: most of the turn lands within a few frames, sensor jitter is softened
-    const f=1-Math.exp(-dt*28),ay=TILT.pY*f,ap=TILT.pP*f;TILT.pY-=ay;TILT.pP-=ap;tiltLook(ay,ap);return}
-  TILT.last=null;
-  // fallback when the browser only sends raw motion: rotation rates and gravity
-  const ca=Math.cos(a),sa=Math.sin(a);
-  if(steer){if(!TILT.g||now-TILT.gT>300)return;const gx=TILT.g[0],gy=TILT.g[1],gR=gx*ca-gy*sa,gU=gx*sa+gy*ca;if(hyp(gR,gU)<2.5)return;
-    const roll=Math.atan2(gR,gU);if(!TILT.baseOk){TILT.base=roll;TILT.baseOk=true;return}
-    const d=Math.atan2(Math.sin(roll-TILT.base),Math.cos(roll-TILT.base));TILT.x=clamp(-tiltDead(d,.04)/(.5/k),-1,1);return}
-  if(!TILT.rr||now-TILT.rrT>150)return;const b=TILT.rr[1],gm=TILT.rr[2],D=Math.PI/180*dt*k;
-  tiltLook(-tiltDead(b*sa+gm*ca,1.5)*D,tiltDead(b*ca-gm*sa,1.5)*D*inv)}
+function tiltUpd(dt){TILT.x=0;TILT.active=Math.max(0,TILT.active-dt);const scoped=!!(me&&!me.veh&&aiming&&WEP[me.w]&&WEP[me.w].gun&&!dead);if(scoped!==adsShown){adsShown=scoped;document.body.classList.toggle('ads',scoped)}
+  TILT.ang=scrAng();
+  const ok=gyroWanted()&&TILT.on&&playing&&me&&!dead&&$('menu').style.display!=='flex',c=ok&&me.veh,steer=!!(c&&S.tstr),look=ok&&!steer&&(S.tilt==='always'||(S.tilt==='scope'&&scoped));
+  if(!look){TILT.look=false;TILT.pY=TILT.pP=0}
+  else if(!TILT.look){TILT.look=true;TILT.pY=TILT.pP=0;TILT.sm[0]=TILT.sm[1]=0}
+  else{const k=(scoped?S.tads:S.tsens)||1,inv=S.tinv?-1:1,dy=clamp(TILT.pY,-.6,.6)*k*(S.tgh||1),dp=clamp(TILT.pP,-.6,.6)*k*(S.tgv||1)*inv;TILT.pY=TILT.pP=0;
+    if(dy||dp){tiltLook(dy,dp);if(Math.abs(dy)+Math.abs(dp)>.0004)TILT.active=.35}}
+  if(!steer){TILT.baseOk=false;return}
+  // steering: roll the phone like a wheel, measured from how it was held when you got in
+  const now=performance.now(),k=S.tsens||1,a=TILT.ang;
+  if(TILT.o&&now-TILT.oT<400){const p=gyroPose(a);if(!TILT.baseOk){TILT.base=p[2];TILT.baseOk=true}TILT.x=clamp(-tiltDead(p[2]-TILT.base,.035)/(.45/k),-1,1);return}
+  if(!TILT.g||now-TILT.gT>300)return;const ca=Math.cos(a),sa=Math.sin(a),gx=TILT.g[0],gy=TILT.g[1],gR=gx*ca-gy*sa,gU=gx*sa+gy*ca;if(hyp(gR,gU)<2.5)return;
+  const roll=Math.atan2(gR,gU);if(!TILT.baseOk){TILT.base=roll;TILT.baseOk=true;return}
+  const d=Math.atan2(Math.sin(roll-TILT.base),Math.cos(roll-TILT.base));TILT.x=clamp(-tiltDead(d,.04)/(.5/k),-1,1)}
 // turning the phone mid-game: let go of any held stick or drag, and size everything to the new screen
-function onTurn(){joyId=null;TI.x=TI.y=TI.mag=0;lookIds.clear();const r=$('tring');if(r)r.classList.remove('on');TILT.last=null;
+function onTurn(){joyId=null;TI.x=TI.y=TI.mag=0;lookIds.clear();const r=$('tring');if(r)r.classList.remove('on');tiltRecenter();
   for(const ms of[0,120,350,800])setTimeout(()=>{resize();document.body.classList.toggle('port',innerHeight>innerWidth)},ms)}
 addEventListener('orientationchange',onTurn);if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',onTurn);
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>resize());
@@ -1759,7 +1815,7 @@ const COLORS=['#ff2e7e','#2ee6ff','#ffd23d','#3dff9a','#a45cff','#ff8a3d','#ffff
 function seg(id,opts,cur,fn){const box=$(id);box.textContent='';for(const[v,l]of opts){const b=document.createElement('button');b.textContent=l;if(v===cur)b.className='on';b.onclick=()=>{fn(v);save();segs()};box.appendChild(b)}}
 function segs(){const ql=Object.entries(Q).map(([k,v])=>[k,v.label]);seg('qs',ql,S.q,v=>{S.q=v;applyQuality()});seg('qm',ql,S.q,v=>{S.q=v;applyQuality()});
   const dn=[[false,'Night'],[true,'Day']];seg('dn',dn,S.day,v=>{S.day=v;applyTime()});seg('dm',dn,S.day,v=>{S.day=v;applyTime()});seg('rm',[[true,'On'],[false,'Off']],S.rain,v=>{S.rain=v;applyQuality()});seg('sm',[[true,'On'],[false,'Off']],S.snd,v=>{S.snd=v});
-  const tl=[['off','Off'],['scope','Scope only'],['always','Always on']],oo=[[false,'Off'],[true,'On']],am=[['tap','Tap'],['hold','Hold']];for(const x of'AB'){seg('tilt'+x,tl,S.tilt,tiltSet);seg('tinv'+x,oo,S.tinv,v=>{S.tinv=v});seg('tstr'+x,oo,S.tstr,v=>{S.tstr=v;if(v)tiltStart();tiltRecenter();tiltStat()});seg('adsm'+x,am,S.adsm,v=>{S.adsm=v;aiming=false})}
+  const tl=[['off','Off'],['scope','Aim only'],['always','Always on']],oo=[[false,'Off'],[true,'On']],am=[['tap','Tap'],['hold','Hold']];for(const x of'AB'){seg('tilt'+x,tl,S.tilt,tiltSet);seg('tinv'+x,oo,S.tinv,v=>{S.tinv=v});seg('tstr'+x,oo,S.tstr,v=>{S.tstr=v;if(v)tiltStart();tiltRecenter();tiltStat()});seg('adsm'+x,am,S.adsm,v=>{S.adsm=v;aiming=false})}
   const sw=$('sw');sw.textContent='';for(const c of COLORS){const b=document.createElement('button');b.style.background=c;b.style.color=c;b.setAttribute('aria-label','Color '+c);if(c===S.color)b.className='on';b.onclick=()=>{S.color=c;save();segs()};sw.appendChild(b)}}
 // menu tabs: each panel shows one section at a time
 if(document.querySelectorAll)for(const nav of document.querySelectorAll('.mnav'))nav.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-p]');if(!b)return;const root=nav.closest('.panel');
@@ -1800,6 +1856,7 @@ Promise.race([fontsReady,new Promise(r=>setTimeout(r,2500))]).then(boot);
 }
 </script>
 <script>
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 for(const b of document.querySelectorAll('.sharebtn'))b.addEventListener('click',async()=>{const url=location.origin+location.pathname;
   try{if(navigator.share){await navigator.share({title:'Grand Thief Asif',text:'Come fight me in neon Banani. Type your name and play, no account needed.',url});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(url);b.textContent='Link copied'}catch(e){b.textContent=url}setTimeout(()=>{b.textContent='Share the game link'},2500)});
